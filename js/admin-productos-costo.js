@@ -1,5 +1,5 @@
 // js/admin-productos-costo.js
-// Formulario de producto profesional + campo costo + margen en vivo
+// Formulario de producto profesional + campo costo + margen en vivo + URL imagen
 
 (function () {
   function calcMargenPreview() {
@@ -17,11 +17,50 @@
     el.innerHTML = '<span class="' + color + ' font-bold">Margen: Q' + m.toFixed(2) + ' (' + pct.toFixed(1) + '%)</span>';
   }
 
+  function previewImageUrl() {
+    var url = ((document.getElementById('imageUrl') || {}).value || '').trim();
+    var box = document.getElementById('image-preview-box');
+    if (!box) return;
+    if (!url) {
+      box.innerHTML = '<p class="text-xs text-slate-400 text-center">Pega una URL o sube un archivo</p>';
+      return;
+    }
+    box.innerHTML = '<img src="' + url.replace(/"/g, '') + '" class="w-28 h-28 object-cover rounded-2xl border mx-auto" alt="Vista previa" onerror="this.parentNode.innerHTML=\'<p class=\\'text-xs text-red-500 text-center\\'>No se pudo cargar la imagen</p>\'">';
+  }
+
+  function carpetaPorCategoria(cat) {
+    var map = {
+      'Fertilizantes': 'fertilizantes',
+      'Foliares': 'foliares',
+      'Protección': 'proteccion',
+      'Herramientas': 'herramientas',
+      'Accesorios': 'accesorios'
+    };
+    return map[cat] || 'fertilizantes';
+  }
+
+  window.sugerirUrlGithub = function () {
+    var cat = (document.getElementById('categoria') || {}).value || 'Fertilizantes';
+    var nombre = ((document.getElementById('nombre') || {}).value || '').trim()
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'producto';
+    var folder = carpetaPorCategoria(cat);
+    var url = 'https://agromax-web.vercel.app/images/productos/' + folder + '/' + nombre + '.jpg';
+    var input = document.getElementById('imageUrl');
+    if (input) {
+      input.value = url;
+      previewImageUrl();
+    }
+  };
+
   window.mostrarFormularioAgregar = function (producto) {
     producto = producto || null;
     window.productoEditandoId = producto ? producto.id : null;
     var titulo = producto ? 'Editar producto' : 'Nuevo producto';
     var costoVal = producto ? (producto.costo != null ? producto.costo : (producto.costoCompra || '')) : '';
+    var imageUrlVal = producto && producto.imageUrl ? String(producto.imageUrl).replace(/"/g, '"') : '';
 
     document.getElementById('main-content').innerHTML =
       '<div class="max-w-2xl mx-auto">' +
@@ -29,13 +68,15 @@
       '<button type="button" onclick="mostrarSeccion(\'productos\')" class="w-10 h-10 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">' +
       '<i class="fas fa-arrow-left"></i></button>' +
       '<div><h1 class="text-2xl font-bold text-slate-900">' + titulo + '</h1>' +
-      '<p class="text-sm text-slate-500">Costo, precio y stock para control de margen</p></div></div>' +
+      '<p class="text-sm text-slate-500">Costo, precio, stock e imagen</p></div></div>' +
 
       '<div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">' +
 
+      '<div id="image-preview-box" class="flex justify-center min-h-[7rem] items-center rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-3">' +
       (producto && producto.imageUrl
-        ? '<div class="flex justify-center"><img src="' + producto.imageUrl + '" class="w-28 h-28 object-cover rounded-2xl border" alt=""></div>'
-        : '') +
+        ? '<img src="' + String(producto.imageUrl).replace(/"/g, '') + '" class="w-28 h-28 object-cover rounded-2xl border" alt="">'
+        : '<p class="text-xs text-slate-400 text-center">Pega una URL o sube un archivo</p>') +
+      '</div>' +
 
       '<div><label class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Nombre *</label>' +
       '<input id="nombre" value="' + (producto && producto.nombre ? String(producto.nombre).replace(/"/g, '"') : '') + '" ' +
@@ -74,12 +115,24 @@
       (producto && (producto.descripcion || producto.detalle) ? String(producto.descripcion || producto.detalle) : '') +
       '</textarea></div>' +
 
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
       '<div><label class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Código / barcode</label>' +
       '<input id="codigo" value="' + (producto && (producto.codigo || producto.barcode) ? String(producto.codigo || producto.barcode).replace(/"/g, '"') : '') + '" placeholder="Opcional" ' +
       'class="w-full mt-1 p-3.5 border border-slate-200 rounded-2xl outline-none focus:border-green-500"></div>' +
-      '<div><label class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Imagen</label>' +
-      '<input id="imagen" type="file" accept="image/*" class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm"></div></div>' +
+
+      '<div class="rounded-2xl border border-green-100 bg-green-50/50 p-4 space-y-3">' +
+      '<p class="text-xs font-bold text-green-800 uppercase tracking-wide"><i class="fas fa-image mr-1"></i> Imagen del producto</p>' +
+      '<div><label class="text-xs font-semibold text-slate-600">URL de la imagen (recomendado)</label>' +
+      '<input id="imageUrl" type="url" value="' + imageUrlVal + '" ' +
+      'placeholder="https://agromax-web.vercel.app/images/productos/fertilizantes/urea-46-50kg.jpg" ' +
+      'class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm outline-none focus:border-green-500" ' +
+      'oninput="window._previewImg && window._previewImg()">' +
+      '<p class="text-[10px] text-slate-500 mt-1">Pega el link de GitHub/Vercel o ImgBB (debe terminar en .jpg / .png / .jpeg)</p></div>' +
+      '<div class="flex flex-wrap gap-2">' +
+      '<button type="button" onclick="sugerirUrlGithub()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-green-200 text-green-700 hover:bg-green-50">' +
+      '<i class="fas fa-magic mr-1"></i> Sugerir URL según nombre</button></div>' +
+      '<div><label class="text-xs font-semibold text-slate-600">O subir archivo (Firebase Storage, opcional)</label>' +
+      '<input id="imagen" type="file" accept="image/*" class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm bg-white"></div>' +
+      '</div>' +
 
       '<div class="flex flex-wrap gap-2 pt-2">' +
       '<button type="button" onclick="guardarProductoPro()" class="flex-1 min-w-[140px] bg-green-600 hover:bg-green-700 text-white py-3.5 rounded-2xl font-bold">' +
@@ -88,7 +141,11 @@
       '</div></div></div>';
 
     window._margenPreview = calcMargenPreview;
-    setTimeout(calcMargenPreview, 30);
+    window._previewImg = previewImageUrl;
+    setTimeout(function () {
+      calcMargenPreview();
+      previewImageUrl();
+    }, 30);
   };
 
   window.guardarProductoPro = async function () {
@@ -103,12 +160,19 @@
     }
 
     try {
-      var imageUrl = null;
-      var file = document.getElementById('imagen').files[0];
+      var imageUrl = ((document.getElementById('imageUrl') || {}).value || '').trim() || null;
+      var file = document.getElementById('imagen') && document.getElementById('imagen').files[0];
+
+      // Si hay archivo y Storage disponible, tiene prioridad
       if (file && typeof storage !== 'undefined' && storage) {
-        var ref = storage.ref('productos/' + Date.now() + '_' + file.name);
-        await ref.put(file);
-        imageUrl = await ref.getDownloadURL();
+        try {
+          var ref = storage.ref('productos/' + Date.now() + '_' + file.name);
+          await ref.put(file);
+          imageUrl = await ref.getDownloadURL();
+        } catch (uploadErr) {
+          console.warn('Storage upload falló, se usa URL pegada si hay', uploadErr);
+          if (!imageUrl) throw uploadErr;
+        }
       }
 
       var data = {
@@ -125,12 +189,8 @@
       else data.costo = 0;
 
       if (window.productoEditandoId) {
-        if (!imageUrl) {
-          // keep existing image - don't overwrite with default
-          delete data.imageUrl;
-        } else {
-          data.imageUrl = imageUrl;
-        }
+        if (imageUrl) data.imageUrl = imageUrl;
+        // si no hay URL ni archivo nuevo, no tocamos imageUrl
         await db.collection('productos').doc(window.productoEditandoId).update(data);
         if (typeof adminToast === 'function') adminToast('Producto actualizado', 'ok');
         else alert('Producto actualizado');
@@ -147,7 +207,6 @@
     }
   };
 
-  // Compat: guardarProducto del admin.js sigue existiendo; redirigir si hay form pro
   var _g = window.guardarProducto;
   window.guardarProducto = function () {
     if (document.getElementById('costo') && document.getElementById('margen-preview')) {
