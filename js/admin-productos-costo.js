@@ -1,5 +1,5 @@
 // js/admin-productos-costo.js
-// Formulario de producto profesional + campo costo + margen en vivo + URL imagen
+// Formulario de producto + costo + URL de imagen
 
 (function () {
   function calcMargenPreview() {
@@ -55,9 +55,10 @@
     }
   };
 
-  window.mostrarFormularioAgregar = function (producto) {
+  function formAgregar(producto) {
     producto = producto || null;
     window.productoEditandoId = producto ? producto.id : null;
+    if (typeof productoEditandoId !== 'undefined') productoEditandoId = window.productoEditandoId;
     var titulo = producto ? 'Editar producto' : 'Nuevo producto';
     var costoVal = producto ? (producto.costo != null ? producto.costo : (producto.costoCompra || '')) : '';
     var imageUrlVal = producto && producto.imageUrl ? String(producto.imageUrl).replace(/"/g, '"') : '';
@@ -122,15 +123,15 @@
       '<div class="rounded-2xl border border-green-100 bg-green-50/50 p-4 space-y-3">' +
       '<p class="text-xs font-bold text-green-800 uppercase tracking-wide"><i class="fas fa-image mr-1"></i> Imagen del producto</p>' +
       '<div><label class="text-xs font-semibold text-slate-600">URL de la imagen (recomendado)</label>' +
-      '<input id="imageUrl" type="url" value="' + imageUrlVal + '" ' +
-      'placeholder="https://agromax-web.vercel.app/images/productos/fertilizantes/urea-46-50kg.jpg" ' +
+      '<input id="imageUrl" type="text" value="' + imageUrlVal + '" ' +
+      'placeholder="https://agromax-web.vercel.app/images/productos/fertilizantes/IMG_0185.jpeg" ' +
       'class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm outline-none focus:border-green-500" ' +
       'oninput="window._previewImg && window._previewImg()">' +
-      '<p class="text-[10px] text-slate-500 mt-1">Pega el link de GitHub/Vercel o ImgBB (debe terminar en .jpg / .png / .jpeg)</p></div>' +
+      '<p class="text-[10px] text-slate-500 mt-1">Pega el link de GitHub/Vercel o ImgBB</p></div>' +
       '<div class="flex flex-wrap gap-2">' +
       '<button type="button" onclick="sugerirUrlGithub()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-green-200 text-green-700 hover:bg-green-50">' +
       '<i class="fas fa-magic mr-1"></i> Sugerir URL según nombre</button></div>' +
-      '<div><label class="text-xs font-semibold text-slate-600">O subir archivo (Firebase Storage, opcional)</label>' +
+      '<div><label class="text-xs font-semibold text-slate-600">O subir archivo (opcional)</label>' +
       '<input id="imagen" type="file" accept="image/*" class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm bg-white"></div>' +
       '</div>' +
 
@@ -146,7 +147,11 @@
       calcMargenPreview();
       previewImageUrl();
     }, 30);
-  };
+  }
+
+  // Exponer en ambos nombres para que siempre se use este formulario
+  window.mostrarFormularioAgregar = formAgregar;
+  window.mostrarFormularioAgregarPro = formAgregar;
 
   window.guardarProductoPro = async function () {
     var nombre = (document.getElementById('nombre').value || '').trim();
@@ -163,7 +168,6 @@
       var imageUrl = ((document.getElementById('imageUrl') || {}).value || '').trim() || null;
       var file = document.getElementById('imagen') && document.getElementById('imagen').files[0];
 
-      // Si hay archivo y Storage disponible, tiene prioridad
       if (file && typeof storage !== 'undefined' && storage) {
         try {
           var ref = storage.ref('productos/' + Date.now() + '_' + file.name);
@@ -188,10 +192,11 @@
       if (!isNaN(costo) && costo >= 0) data.costo = costo;
       else data.costo = 0;
 
-      if (window.productoEditandoId) {
+      var editId = window.productoEditandoId || (typeof productoEditandoId !== 'undefined' ? productoEditandoId : null);
+
+      if (editId) {
         if (imageUrl) data.imageUrl = imageUrl;
-        // si no hay URL ni archivo nuevo, no tocamos imageUrl
-        await db.collection('productos').doc(window.productoEditandoId).update(data);
+        await db.collection('productos').doc(editId).update(data);
         if (typeof adminToast === 'function') adminToast('Producto actualizado', 'ok');
         else alert('Producto actualizado');
       } else {
@@ -209,7 +214,7 @@
 
   var _g = window.guardarProducto;
   window.guardarProducto = function () {
-    if (document.getElementById('costo') && document.getElementById('margen-preview')) {
+    if (document.getElementById('imageUrl') || (document.getElementById('costo') && document.getElementById('margen-preview'))) {
       return window.guardarProductoPro();
     }
     if (typeof _g === 'function') return _g();
