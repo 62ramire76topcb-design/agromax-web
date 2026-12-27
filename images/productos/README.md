@@ -1,29 +1,24 @@
 # Imágenes de productos AGROMAXGTM
 
-Sube aquí las fotos del catálogo (JPG o PNG).
+Organiza las fotos por categoría. Sube JPG o PNG en la carpeta que corresponda.
 
-## Cómo subir una imagen
-1. En GitHub: entra a esta carpeta → **Add file** → **Upload files**
-2. Arrastra la imagen (ej. `urea-46-50kg.jpg`)
+## Carpetas por categoría
+
+| Categoría | Carpeta | URL base (Vercel) |
+|-----------|---------|-------------------|
+| Fertilizantes | `fertilizantes/` | `/images/productos/fertilizantes/` |
+| Foliares | `foliares/` | `/images/productos/foliares/` |
+| Protección | `proteccion/` | `/images/productos/proteccion/` |
+| Herramientas | `herramientas/` | `/images/productos/herramientas/` |
+| Accesorios | `accesorios/` | `/images/productos/accesorios/` |
+
+## Cómo subir
+1. Entra a la carpeta de la categoría
+2. **Add file → Upload files**
 3. Commit a `main`
 
-## URL para el campo imageUrl
-Después del deploy de Vercel, usa:
-
+## Campo imageUrl en el producto
+Ejemplo:
 ```
-https://agromax-web.vercel.app/images/productos/NOMBRE-DEL-ARCHIVO.jpg
+https://agromax-web.vercel.app/images/productos/fertilizantes/urea-46-50kg.jpg
 ```
-
-O desde GitHub (raw):
-
-```
-https://raw.githubusercontent.com/62ramire76topcb-design/agromax-web/main/images/productos/NOMBRE-DEL-ARCHIVO.jpg
-```
-
-Pega esa URL en el producto (campo `imageUrl` en Admin / Firestore).
-
-## Nombres recomendados
-- `urea-46-50kg.jpg`
-- `npk-20-20-20-50kg.jpg`
-- `foliar-liquido-1l.jpg`
-- `bomba-mochila-20l.jpg`
