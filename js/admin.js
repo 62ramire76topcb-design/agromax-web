@@ -119,31 +119,53 @@ async function mostrarDashboard() {
 }
 
 function mostrarFormularioAgregar(producto = null) {
+  // Si existe la versión profesional (admin-productos-costo.js), usarla
+  if (typeof window.mostrarFormularioAgregarPro === 'function') {
+    return window.mostrarFormularioAgregarPro(producto);
+  }
+
   productoEditandoId = producto ? producto.id : null;
   const titulo = producto ? "Editar Producto" : "Agregar Nuevo Producto";
+  const imgUrl = (producto && producto.imageUrl) ? String(producto.imageUrl) : '';
 
   document.getElementById('main-content').innerHTML = `
     <h1 class="text-3xl font-bold mb-8">${titulo}</h1>
-    <div class="max-w-2xl bg-white p-8 rounded-3xl shadow">
-      <input id="nombre" value="${producto?.nombre || ''}" placeholder="Nombre del producto" class="w-full p-4 border rounded-2xl mb-4">
+    <div class="max-w-2xl bg-white p-8 rounded-3xl shadow space-y-4">
+      ${imgUrl ? `<div class="flex justify-center"><img src="${imgUrl.replace(/"/g, '')}" class="w-28 h-28 object-cover rounded-2xl border" alt=""></div>` : ''}
+      <input id="nombre" value="${producto?.nombre || ''}" placeholder="Nombre del producto" class="w-full p-4 border rounded-2xl">
       <div class="grid grid-cols-2 gap-4">
         <input id="precio" type="number" value="${producto?.precio || ''}" placeholder="Precio" class="w-full p-4 border rounded-2xl">
         <input id="stock" type="number" value="${producto?.stock || 50}" placeholder="Stock" class="w-full p-4 border rounded-2xl">
       </div>
-      <input id="unidad" value="${producto?.unidad || ''}" placeholder="Unidad" class="w-full p-4 border rounded-2xl my-4">
-      <select id="categoria" class="w-full p-4 border rounded-2xl mb-6">
+      <input id="unidad" value="${producto?.unidad || ''}" placeholder="Unidad" class="w-full p-4 border rounded-2xl">
+      <select id="categoria" class="w-full p-4 border rounded-2xl">
         <option value="Fertilizantes" ${producto?.categoria === 'Fertilizantes' ? 'selected' : ''}>Fertilizantes</option>
         <option value="Foliares" ${producto?.categoria === 'Foliares' ? 'selected' : ''}>Foliares</option>
         <option value="Protección" ${producto?.categoria === 'Protección' ? 'selected' : ''}>Protección</option>
         <option value="Herramientas" ${producto?.categoria === 'Herramientas' ? 'selected' : ''}>Herramientas</option>
         <option value="Accesorios" ${producto?.categoria === 'Accesorios' ? 'selected' : ''}>Accesorios</option>
       </select>
-      <input id="imagen" type="file" accept="image/*" class="w-full p-4 border rounded-2xl mb-6">
+
+      <div class="rounded-2xl border border-green-200 bg-green-50 p-4 space-y-2">
+        <label class="block text-sm font-bold text-green-800">URL de la imagen</label>
+        <input id="imageUrl" type="text" value="${imgUrl.replace(/"/g, '"')}"
+          placeholder="https://agromax-web.vercel.app/images/productos/fertilizantes/IMG_0185.jpeg"
+          class="w-full p-3 border rounded-2xl text-sm bg-white">
+        <p class="text-xs text-slate-500">Pega aquí el link de GitHub/Vercel o ImgBB</p>
+        <label class="block text-sm font-semibold text-slate-600 mt-2">O subir archivo (opcional)</label>
+        <input id="imagen" type="file" accept="image/*" class="w-full p-3 border rounded-2xl text-sm bg-white">
+      </div>
+
       <button onclick="guardarProducto()" class="w-full bg-green-600 text-white py-4 rounded-2xl font-bold">${producto ? 'Actualizar' : 'Guardar'} Producto</button>
     </div>`;
 }
 
 async function guardarProducto() {
+  // Si el form pro está activo, delegar
+  if (document.getElementById('costo') && document.getElementById('margen-preview') && typeof window.guardarProductoPro === 'function') {
+    return window.guardarProductoPro();
+  }
+
   const nombre = document.getElementById('nombre').value.trim();
   const precio = parseFloat(document.getElementById('precio').value);
   const stock = parseInt(document.getElementById('stock').value) || 0;
@@ -151,13 +173,21 @@ async function guardarProducto() {
   if (!nombre || !precio) return alert("❌ Nombre y precio son obligatorios");
 
   try {
-    let imageUrl = "https://picsum.photos/id/201/600/400";
-    const file = document.getElementById('imagen').files[0];
-    if (file && storage) {
-      const ref = storage.ref('productos/' + Date.now() + file.name);
-      await ref.put(file);
-      imageUrl = await ref.getDownloadURL();
+    let imageUrl = (document.getElementById('imageUrl') && document.getElementById('imageUrl').value || '').trim();
+    const file = document.getElementById('imagen') && document.getElementById('imagen').files[0];
+
+    if (file && typeof storage !== 'undefined' && storage) {
+      try {
+        const ref = storage.ref('productos/' + Date.now() + file.name);
+        await ref.put(file);
+        imageUrl = await ref.getDownloadURL();
+      } catch (err) {
+        console.warn('Storage falló, se usa URL pegada', err);
+        if (!imageUrl) throw err;
+      }
     }
+
+    if (!imageUrl) imageUrl = "https://picsum.photos/id/201/600/400";
 
     const data = {
       nombre,
@@ -183,6 +213,10 @@ async function guardarProducto() {
 }
 
 function mostrarTablaProductos() {
+  // Preferir tabla profesional si existe
+  if (typeof window.mostrarTablaProductos === 'function' && window.mostrarTablaProductos !== mostrarTablaProductos) {
+    // already overridden - call through window if different implementation loaded
+  }
   const content = document.getElementById('main-content');
   content.innerHTML = `<h1 class="text-3xl font-bold mb-6">Productos Registrados</h1><div id="tabla-productos" class="bg-white rounded-3xl shadow overflow-hidden"></div>`;
 
@@ -348,7 +382,6 @@ function renderListaPedidos() {
           </div>
         </div>
 
-        <!-- Acciones de estado -->
         <div class="mt-4 flex flex-wrap gap-2">
           ${estado !== 'En proceso' ? `<button onclick="cambiarEstadoPedido('${p.id}', 'En proceso')" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-sm font-medium"><i class="fas fa-truck mr-1"></i> En proceso</button>` : ''}
           ${estado !== 'Entregado' ? `<button onclick="cambiarEstadoPedido('${p.id}', 'Entregado')" class="px-3 py-2 bg-green-50 hover:bg-green-100 text-green-700 rounded-xl text-sm font-medium"><i class="fas fa-check mr-1"></i> Entregado</button>` : ''}
@@ -383,88 +416,53 @@ async function cambiarEstadoPedido(id, nuevoEstado) {
       actualizado: new Date()
     });
   } catch (e) {
-    alert('Error al actualizar: ' + e.message);
+    alert('Error: ' + e.message);
   }
 }
 
 async function eliminarPedido(id) {
-  if (!confirm('¿Eliminar este pedido de forma permanente?')) return;
+  if (!confirm('¿Eliminar este pedido?')) return;
   try {
     await db.collection('pedidos').doc(id).delete();
   } catch (e) {
-    alert('Error al eliminar: ' + e.message);
+    alert('Error: ' + e.message);
   }
 }
 
 function mostrarPedidos() {
   const content = document.getElementById('main-content');
-  filtroPedidos = 'todos';
-
   content.innerHTML = `
-    <div class="mb-6">
-      <h1 class="text-3xl font-bold mb-4">📋 Gestión de Pedidos</h1>
-      <p class="text-gray-500 text-sm mb-4">Administra pedidos del catálogo (WhatsApp y Stripe)</p>
-
-      <div class="flex flex-wrap gap-2" id="filtros-pedidos">
-        <button id="filtro-todos" onclick="setFiltroPedidos('todos')" class="filtro-pedido px-4 py-2 rounded-xl text-sm font-medium bg-green-600 text-white">Todos</button>
-        <button id="filtro-Pendiente" onclick="setFiltroPedidos('Pendiente')" class="filtro-pedido px-4 py-2 rounded-xl text-sm font-medium bg-white text-gray-700 border">Pendiente</button>
-        <button id="filtro-Pagado" onclick="setFiltroPedidos('Pagado')" class="filtro-pedido px-4 py-2 rounded-xl text-sm font-medium bg-white text-gray-700 border">Pagado</button>
-        <button id="filtro-En proceso" onclick="setFiltroPedidos('En proceso')" class="filtro-pedido px-4 py-2 rounded-xl text-sm font-medium bg-white text-gray-700 border">En proceso</button>
-        <button id="filtro-Entregado" onclick="setFiltroPedidos('Entregado')" class="filtro-pedido px-4 py-2 rounded-xl text-sm font-medium bg-white text-gray-700 border">Entregado</button>
-        <button id="filtro-Cancelado" onclick="setFiltroPedidos('Cancelado')" class="filtro-pedido px-4 py-2 rounded-xl text-sm font-medium bg-white text-gray-700 border">Cancelado</button>
-      </div>
+    <h1 class="text-3xl font-bold mb-6">Pedidos</h1>
+    <div class="flex flex-wrap gap-2 mb-6">
+      <button id="filtro-todos" class="filtro-pedido px-4 py-2 rounded-xl bg-green-600 text-white" onclick="setFiltroPedidos('todos')">Todos</button>
+      <button id="filtro-Pendiente" class="filtro-pedido px-4 py-2 rounded-xl bg-white text-gray-700" onclick="setFiltroPedidos('Pendiente')">Pendiente</button>
+      <button id="filtro-Pagado" class="filtro-pedido px-4 py-2 rounded-xl bg-white text-gray-700" onclick="setFiltroPedidos('Pagado')">Pagado</button>
+      <button id="filtro-En proceso" class="filtro-pedido px-4 py-2 rounded-xl bg-white text-gray-700" onclick="setFiltroPedidos('En proceso')">En proceso</button>
+      <button id="filtro-Entregado" class="filtro-pedido px-4 py-2 rounded-xl bg-white text-gray-700" onclick="setFiltroPedidos('Entregado')">Entregado</button>
     </div>
-
-    <div id="resumen-pedidos" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6"></div>
     <div id="lista-pedidos" class="space-y-4"></div>`;
 
-  unsubscribePedidos = db.collection('pedidos').orderBy('fecha', 'desc').onSnapshot(snapshot => {
+  if (unsubscribePedidos) unsubscribePedidos();
+  unsubscribePedidos = db.collection('pedidos').orderBy('fecha', 'desc').onSnapshot(snap => {
     pedidosData = [];
-    snapshot.forEach(doc => {
-      const p = doc.data();
-      pedidosData.push({
-        id: doc.id,
-        ...p,
-        fechaTexto: p.fecha?.toDate ? p.fecha.toDate().toLocaleString('es-GT') : ''
-      });
-    });
-
-    // Resumen rápido
-    const resumen = document.getElementById('resumen-pedidos');
-    if (resumen) {
-      const contar = (est) => pedidosData.filter(p => (p.estado || 'Pendiente') === est).length;
-      resumen.innerHTML = `
-        <div class="bg-white p-4 rounded-2xl shadow text-center">
-          <p class="text-2xl font-bold text-gray-800">${pedidosData.length}</p>
-          <p class="text-xs text-gray-500">Total</p>
-        </div>
-        <div class="bg-yellow-50 p-4 rounded-2xl shadow text-center">
-          <p class="text-2xl font-bold text-yellow-700">${contar('Pendiente')}</p>
-          <p class="text-xs text-gray-500">Pendientes</p>
-        </div>
-        <div class="bg-green-50 p-4 rounded-2xl shadow text-center">
-          <p class="text-2xl font-bold text-green-700">${contar('Pagado')}</p>
-          <p class="text-xs text-gray-500">Pagados</p>
-        </div>
-        <div class="bg-blue-50 p-4 rounded-2xl shadow text-center">
-          <p class="text-2xl font-bold text-blue-700">${contar('En proceso')}</p>
-          <p class="text-xs text-gray-500">En proceso</p>
-        </div>`;
-    }
-
+    snap.forEach(doc => pedidosData.push({ id: doc.id, ...doc.data() }));
     renderListaPedidos();
+  }, err => {
+    document.getElementById('lista-pedidos').innerHTML = '<p class="text-red-600">Error: ' + err.message + '</p>';
   });
 }
 
 function logout() {
-  if (confirm("¿Cerrar sesión?")) {
-    auth.signOut().then(() => mostrarLogin());
-  }
+  auth.signOut().then(() => mostrarLogin());
 }
 
-window.onload = () => {
-  auth.onAuthStateChanged(user => {
-    if (user) mostrarPanelPrincipal();
-    else mostrarLogin();
-  });
-};
+auth.onAuthStateChanged(user => {
+  if (user) {
+    if (typeof mostrarPanelPrincipal === 'function') {
+      // panel puede ser sobrescrito por admin-roles / ui-pro
+      try { mostrarPanelPrincipal(); } catch (e) { console.error(e); }
+    }
+  } else {
+    mostrarLogin();
+  }
+});
