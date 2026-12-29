@@ -1,5 +1,10 @@
 // js/catalogo.js — base CDN + capa estética profesional AGROMAXGTM
 (function () {
+  // Cargar UI de header (menú + búsqueda sticky)
+  var h = document.createElement('script');
+  h.src = './js/header-ui.js';
+  document.head.appendChild(h);
+
   var url = 'https://cdn.jsdelivr.net/gh/62ramire76topcb-design/agromax-web@e5a5f99a5845fe5041169c1e5fc2b2aa72423824/js/catalogo.js';
   fetch(url)
     .then(function (r) {
