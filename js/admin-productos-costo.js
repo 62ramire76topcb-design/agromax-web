@@ -1,5 +1,5 @@
 // js/admin-productos-costo.js
-// Formulario de producto + costo + URL de imagen (base Vercel + conversión GitHub)
+// Formulario de producto + costo + URL de imagen + fabricante + galería
 
 (function () {
   function calcMargenPreview() {
@@ -104,6 +104,11 @@
     var imageUrlVal = producto && producto.imageUrl
       ? String(producto.imageUrl).replace(/"/g, '"')
       : (VERCEL_IMG_BASE + carpetaPorCategoria((producto && producto.categoria) || 'Fertilizantes') + '/');
+    var fabVal = producto && producto.fabricante ? String(producto.fabricante).replace(/"/g, '"') : '';
+    var extraUrls = '';
+    if (producto && producto.imageUrls) {
+      extraUrls = Array.isArray(producto.imageUrls) ? producto.imageUrls.join('\n') : String(producto.imageUrls);
+    }
 
     document.getElementById('main-content').innerHTML =
       '<div class="max-w-2xl mx-auto">' +
@@ -111,7 +116,7 @@
       '<button type="button" onclick="mostrarSeccion(\'productos\')" class="w-10 h-10 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">' +
       '<i class="fas fa-arrow-left"></i></button>' +
       '<div><h1 class="text-2xl font-bold text-slate-900">' + titulo + '</h1>' +
-      '<p class="text-sm text-slate-500">Costo, precio, stock e imagen</p></div></div>' +
+      '<p class="text-sm text-slate-500">Costo, precio, stock, fabricante e imágenes</p></div></div>' +
 
       '<div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">' +
 
@@ -124,6 +129,10 @@
       '<div><label class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Nombre *</label>' +
       '<input id="nombre" value="' + (producto && producto.nombre ? String(producto.nombre).replace(/"/g, '"') : '') + '" ' +
       'placeholder="Nombre del producto" class="w-full mt-1 p-3.5 border border-slate-200 rounded-2xl outline-none focus:border-green-500"></div>' +
+
+      '<div><label class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Fabricante / marca</label>' +
+      '<input id="fabricante" value="' + fabVal + '" placeholder="Empresa que fabrica el producto" ' +
+      'class="w-full mt-1 p-3.5 border border-slate-200 rounded-2xl outline-none focus:border-green-500"></div>' +
 
       '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
       '<div><label class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Costo compra (Q)</label>' +
@@ -153,7 +162,7 @@
       '</select></div></div>' +
 
       '<div><label class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Descripción (catálogo)</label>' +
-      '<textarea id="descripcion" rows="3" placeholder="Breve descripción para el detalle en el catálogo web" ' +
+      '<textarea id="descripcion" rows="5" placeholder="Descripción completa: uso, dosis, beneficios para el cultivo..." ' +
       'class="w-full mt-1 p-3.5 border border-slate-200 rounded-2xl outline-none focus:border-green-500 text-sm">' +
       (producto && (producto.descripcion || producto.detalle) ? String(producto.descripcion || producto.detalle) : '') +
       '</textarea></div>' +
@@ -163,13 +172,17 @@
       'class="w-full mt-1 p-3.5 border border-slate-200 rounded-2xl outline-none focus:border-green-500"></div>' +
 
       '<div class="rounded-2xl border border-green-100 bg-green-50/50 p-4 space-y-3">' +
-      '<p class="text-xs font-bold text-green-800 uppercase tracking-wide"><i class="fas fa-image mr-1"></i> Imagen del producto</p>' +
-      '<div><label class="text-xs font-semibold text-slate-600">URL de la imagen</label>' +
+      '<p class="text-xs font-bold text-green-800 uppercase tracking-wide"><i class="fas fa-image mr-1"></i> Imágenes del producto</p>' +
+      '<div><label class="text-xs font-semibold text-slate-600">URL principal</label>' +
       '<input id="imageUrl" type="text" value="' + imageUrlVal + '" ' +
       'placeholder="https://agromax-web.vercel.app/images/productos/fertilizantes/IMG_0185.jpeg" ' +
       'class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm outline-none focus:border-green-500" ' +
       'oninput="window.onImageUrlInput && window.onImageUrlInput()">' +
-      '<p class="text-[10px] text-slate-500 mt-1">Predeterminado: Vercel. Si pegas link de GitHub se convierte solo. También puedes pegar solo el nombre: IMG_0185.jpeg</p></div>' +
+      '<p class="text-[10px] text-slate-500 mt-1">Predeterminado Vercel. Puedes pegar solo el nombre: IMG_0185.jpeg</p></div>' +
+      '<div><label class="text-xs font-semibold text-slate-600">Más imágenes (una URL por línea)</label>' +
+      '<textarea id="imageUrls" rows="3" placeholder="https://agromax-web.vercel.app/images/productos/..." ' +
+      'class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm outline-none focus:border-green-500">' + extraUrls + '</textarea>' +
+      '<p class="text-[10px] text-slate-500 mt-1">Galería extra para el detalle en móvil (puntos y flechas).</p></div>' +
       '<div class="flex flex-wrap gap-2">' +
       '<button type="button" onclick="sugerirUrlGithub()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-green-200 text-green-700 hover:bg-green-50">' +
       '<i class="fas fa-magic mr-1"></i> Sugerir URL según nombre</button></div>' +
@@ -229,12 +242,20 @@
         categoria: document.getElementById('categoria').value,
         descripcion: (document.getElementById('descripcion').value || '').trim(),
         codigo: (document.getElementById('codigo').value || '').trim(),
+        fabricante: ((document.getElementById('fabricante') || {}).value || '').trim(),
         fecha: new Date()
       };
       if (!isNaN(costo) && costo >= 0) data.costo = costo;
       else data.costo = 0;
 
       var editId = window.productoEditandoId || (typeof productoEditandoId !== 'undefined' ? productoEditandoId : null);
+
+      var extraImgs = ((document.getElementById('imageUrls') || {}).value || '')
+        .split(/[\n,]+/)
+        .map(function (s) { return githubAVercel(s.trim()); })
+        .filter(function (u) { return u && u.indexOf('http') === 0; });
+      if (extraImgs.length) data.imageUrls = extraImgs;
+      else if (editId) data.imageUrls = [];
 
       if (editId) {
         if (imageUrl) data.imageUrl = imageUrl;
