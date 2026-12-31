@@ -46,28 +46,24 @@
     <i class="fas fa-map-marker-alt mr-1 opacity-80"></i> Envíos a los 22 departamentos de Guatemala
   </div>
   <header class="bg-white/95 backdrop-blur border-b border-slate-100 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <a href="#" class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0">🌱</div>
-        <div class="min-w-0">
-          <div class="text-lg font-extrabold text-slate-900 tracking-tight" data-cfg-brand>AGROMAXGTM</div>
-          <div class="text-[10px] text-slate-500 -mt-0.5 hidden sm:block">Insumos agrícolas</div>
-        </div>
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2.5 flex items-center gap-2 w-full">
+      <a href="#productos" class="flex items-center shrink-0" title="AGROMAXGTM">
+        <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center text-white text-xl shadow-sm">🌱</div>
       </a>
-      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
-        <a href="#productos" class="hover:text-green-700">Productos</a>
-        <a href="#destacados" class="hover:text-green-700">Destacados</a>
-        <a href="#como-comprar" class="hover:text-green-700">Cómo comprar</a>
-        <a href="seguimiento.html" class="hover:text-green-700">Seguimiento</a>
-      </nav>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="toggleCart()" class="relative w-10 h-10 rounded-full flex items-center justify-center text-slate-700 hover:bg-slate-100 transition" title="Carrito">
-          <i class="fas fa-shopping-cart"></i>
-          <span id="cart-count" class="absolute -top-0.5 -right-0.5 bg-green-600 text-white text-[10px] font-bold min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full">0</span>
-        </button>
+      <div class="flex-1 min-w-0 relative">
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+        <input id="buscador" type="search" placeholder="AGROMAXgtm" autocomplete="off"
+          class="w-full pl-9 pr-3 py-2.5 sm:py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 placeholder:font-semibold placeholder:tracking-wide focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500 focus:bg-white transition"
+          onkeyup="typeof filtrarProductos==='function'&&filtrarProductos()">
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" class="relative w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50" title="Favoritos" onclick="(function(){var n=(typeof getWishlist==='function'&&getWishlist().length)||0;alert(n?('Tienes '+n+' favoritos'):'Aún no tienes favoritos');})()">
           <i class="far fa-heart"></i>
           <span id="wish-count" class="hidden absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full">0</span>
+        </button>
+        <button type="button" onclick="toggleCart()" class="relative w-10 h-10 rounded-xl bg-green-600 text-white flex items-center justify-center hover:bg-green-700 transition shadow-sm" title="Carrito">
+          <i class="fas fa-shopping-cart"></i>
+          <span id="cart-count" class="absolute -top-0.5 -right-0.5 bg-amber-400 text-slate-900 text-[10px] font-bold min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full">0</span>
         </button>
       </div>
     </div>
@@ -79,13 +75,8 @@
         <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-medium mb-4 border border-white/20"><span class="text-amber-300">★</span> Guatemala · Asesoría y Entrega Confiable</span>
         <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-3 leading-tight tracking-tight">Productividad para el campo guatemalteco</h1>
         <p class="text-sm sm:text-base text-green-50/90 max-w-xl mb-6 leading-relaxed">Fertilizantes, foliares, protección de cultivos y herramientas de alta calidad con entrega directa a tu finca.</p>
-        <div class="relative max-w-lg mb-5">
-          <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-          <input id="buscador" type="text" placeholder="Buscar insecticidas, abonos, semillas..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm sm:text-base text-slate-900 shadow-lg focus:outline-none focus:ring-4 focus:ring-white/25" onkeyup="filtrarProductos()">
-        </div>
         <div class="flex flex-wrap gap-2.5">
-          <a href="#productos" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 px-5 py-3 rounded-2xl font-bold text-sm shadow-md transition">Ver catálogo →</a>
-          <a href="seguimiento.html" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 px-5 py-3 rounded-2xl font-semibold text-sm transition">Seguir mi pedido</a>
+          <a href="#productos" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 px-5 py-3 rounded-2xl font-bold text-sm shadow-md transition">Ver productos →</a>
         </div>
       </div>
     </div>
@@ -162,29 +153,7 @@
     </div>
   </section>
 
-  <section id="como-comprar" class="py-12 bg-white border-t border-slate-100">
-    <div class="max-w-7xl mx-auto px-4">
-      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 text-center mb-2">Cómo comprar</h2>
-      <p class="text-center text-sm text-slate-500 mb-8">Simple, rápido y con asesoría</p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div class="text-center p-5 rounded-3xl bg-slate-50 border border-slate-100">
-          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center text-2xl font-black">1</div>
-          <p class="font-bold text-slate-900">Elige tus productos</p>
-          <p class="text-sm text-slate-500 mt-1">Explora el catálogo y agrega al carrito</p>
-        </div>
-        <div class="text-center p-5 rounded-3xl bg-slate-50 border border-slate-100">
-          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-black">2</div>
-          <p class="font-bold text-slate-900">Datos de envío</p>
-          <p class="text-sm text-slate-500 mt-1">Nombre, teléfono y dirección</p>
-        </div>
-        <div class="text-center p-5 rounded-3xl bg-slate-50 border border-slate-100">
-          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl font-black">3</div>
-          <p class="font-bold text-slate-900">Paga o escribe por WhatsApp</p>
-          <p class="text-sm text-slate-500 mt-1">Tarjeta segura o pedido directo</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <section id="como-comprar" class="hidden" aria-hidden="true"></section>
 
   <footer id="contacto" class="bg-slate-900 text-slate-300">
     <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -208,61 +177,53 @@
       <div>
         <p class="text-white font-bold mb-3 text-sm uppercase tracking-wide">Enlaces</p>
         <a href="#productos" class="block text-sm hover:text-green-400 mb-1">Catálogo</a>
-        <a href="seguimiento.html" class="block text-sm hover:text-green-400 mb-1">Seguir pedido</a>
-        <a href="#como-comprar" class="block text-sm hover:text-green-400 mb-1">Cómo comprar</a>
       </div>
     </div>
     <div class="border-t border-slate-800 text-center text-xs text-slate-500 py-4">© 2026 AGROMAXGTM · Todos los derechos reservados</div>
   </footer>
 
-  <!-- Cart + Product + Checkout modals minimal hooks; full cart UI from catalogo base -->
   <div id="cart-modal" class="hidden fixed inset-0 z-[100]">
     <div class="absolute inset-0 bg-black/50" onclick="toggleCart()"></div>
     <div class="cart-panel absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
       <div class="p-4 border-b flex justify-between items-center"><h3 class="font-bold text-lg">Tu carrito</h3><button type="button" onclick="toggleCart()" class="text-2xl text-slate-400">×</button></div>
       <div id="cart-items" class="flex-1 overflow-auto p-4"></div>
       <div class="p-4 border-t space-y-2">
-        <button type="button" onclick="abrirFormularioCheckout('stripe')" class="w-full py-3 rounded-2xl bg-green-600 text-white font-bold"><i class="fas fa-credit-card mr-2"></i> Pagar con tarjeta</button>
-        <button type="button" onclick="abrirFormularioCheckout('whatsapp')" class="w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold"><i class="fab fa-whatsapp mr-2"></i> Pedir por WhatsApp</button>
+        <div class="flex justify-between font-bold text-lg"><span>Total</span><span id="cart-total">Q0.00</span></div>
+        <button type="button" onclick="abrirCheckout()" class="w-full py-3.5 rounded-2xl bg-green-600 text-white font-bold">Continuar</button>
       </div>
     </div>
   </div>
 
-  <div id="product-modal" class="hidden fixed inset-0 z-[105] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="absolute inset-0 bg-black/60" onclick="cerrarDetalle()"></div>
-    <div class="relative bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-auto shadow-2xl">
-      <button type="button" onclick="cerrarDetalle()" class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-white/90 shadow text-slate-600">×</button>
-      <img id="det-img" src="" alt="" class="w-full aspect-square object-cover bg-slate-100">
-      <div class="p-5">
-        <p id="det-cat" class="text-xs font-semibold text-green-700 uppercase tracking-wide"></p>
-        <h2 id="det-nombre" class="text-xl font-extrabold text-slate-900 mt-1"></h2>
-        <p id="det-unidad" class="text-sm text-slate-400"></p>
-        <p id="det-precio" class="text-2xl font-extrabold text-green-700 mt-2"></p>
-        <p id="det-stock" class="text-xs font-semibold mt-1"></p>
-        <p id="det-desc" class="text-sm text-slate-600 mt-3 leading-relaxed"></p>
-        <div id="det-reviews" class="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-100"></div>
-        <div class="mt-5 flex items-center gap-2">
-          <div class="flex items-center border rounded-xl">
-            <button type="button" onclick="detQty(-1)" class="w-10 h-10 font-bold">−</button>
-            <input id="det-qty" type="number" min="1" value="1" class="w-12 text-center border-0 outline-none text-sm font-semibold">
-            <button type="button" onclick="detQty(1)" class="w-10 h-10 font-bold">+</button>
-          </div>
+  <div id="product-modal" class="hidden fixed inset-0 z-[110]">
+    <div class="absolute inset-0 bg-black/50" onclick="document.getElementById('product-modal').classList.add('hidden')"></div>
+    <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-auto">
+      <div class="relative">
+        <img id="det-img" src="" alt="" class="w-full aspect-square object-cover bg-slate-100">
+        <button type="button" onclick="document.getElementById('product-modal').classList.add('hidden')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-slate-600">×</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <h3 id="det-nombre" class="font-extrabold text-lg"></h3>
+        <p id="det-precio" class="text-green-700 font-extrabold text-xl"></p>
+        <p id="det-desc" class="text-sm text-slate-600"></p>
+        <div id="det-reviews"></div>
+        <div id="det-relacionados" class="hidden"></div>
+        <div class="flex gap-2 pt-2">
           <button type="button" id="det-wish" class="w-12 h-12 rounded-xl border border-slate-200 text-slate-500 flex items-center justify-center"><i class="far fa-heart"></i></button>
-          <button type="button" id="det-add" onclick="detAdd()" class="flex-1 py-3 rounded-xl bg-green-600 text-white font-bold">Agregar al carrito</button>
+          <button type="button" id="det-add" class="flex-1 py-3 rounded-2xl bg-green-600 text-white font-bold">Agregar al carrito</button>
         </div>
-        <div id="det-relacionados" class="mt-6 pt-4 border-t border-slate-100 hidden"></div>
       </div>
     </div>
   </div>
 
-  <div id="checkout-modal" class="hidden fixed inset-0 bg-black/70 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl">
-      <div class="p-4 border-b flex justify-between items-center"><div><p id="ck-step-label" class="text-[10px] uppercase text-green-700 font-bold">Paso 2</p><h2 class="text-lg font-bold">Datos para envío y factura</h2></div><button type="button" onclick="cerrarFormularioCheckout()" class="text-3xl text-slate-400">×</button></div>
-      <div class="flex-1 overflow-auto p-4 space-y-3">
-        <input id="ck-nombre" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Nombre completo *">
-        <div class="grid grid-cols-2 gap-3"><input id="ck-telefono" type="tel" class="w-full p-3 border rounded-xl text-sm" placeholder="Teléfono *"><input id="ck-nit" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="NIT"></div>
-        <input id="ck-email" type="email" class="w-full p-3 border rounded-xl text-sm" placeholder="Correo">
-        <textarea id="ck-direccion" rows="2" class="w-full p-3 border rounded-xl text-sm" placeholder="Dirección de envío *"></textarea>
+  <div id="checkout-modal" class="hidden fixed inset-0 z-[110]">
+    <div class="absolute inset-0 bg-black/50" onclick="document.getElementById('checkout-modal').classList.add('hidden')"></div>
+    <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-auto">
+      <div class="p-4 border-b flex justify-between items-center"><h3 class="font-bold text-lg">Datos de envío</h3><button type="button" onclick="document.getElementById('checkout-modal').classList.add('hidden')" class="text-2xl text-slate-400">×</button></div>
+      <div class="p-4 space-y-3">
+        <input id="ck-nombre" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Nombre completo">
+        <input id="ck-telefono" type="tel" class="w-full p-3 border rounded-xl text-sm" placeholder="Teléfono">
+        <input id="ck-direccion" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Dirección / municipio">
+        <input id="ck-nit" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="NIT (opcional)">
         <input id="ck-referencia" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Referencia">
         <p id="ck-error" class="hidden text-red-600 text-sm"></p>
       </div>
@@ -279,6 +240,7 @@
 
   <script src="./js/firebase-config.js"></script>
   <script src="./js/config-loader.js"></script>
+  <script src="./js/header-ui.js"></script>
   <script src="./js/catalogo.js"></script>
 </body>
 </html>
