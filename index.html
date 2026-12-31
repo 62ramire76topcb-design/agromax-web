@@ -1,1 +1,292 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGROMAXGTM | Insumos Agrícolas Guatemala</title>
+  <meta name="description" content="AGROMAXGTM - Insumos agrícolas de calidad para el campo guatemalteco.">
+  <meta property="og:title" content="AGROMAXGTM | Insumos Agrícolas Guatemala">
+  <meta property="og:description" content="Fertilizantes, foliares, protección y herramientas con entrega a todo el país.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://agromax-web.vercel.app/">
+  <meta property="og:image" content="https://agromax-web.vercel.app/images/productos/fertilizantes/IMG_0185.jpeg">
+  <meta name="theme-color" content="#15803d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .cat-tab.active { background: #15803d; color: #fff; border-color: #15803d; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .badge-out { background: #fee2e2; color: #b91c1c; }
+    .badge-low { background: #ffedd5; color: #c2410c; }
+    .badge-sale { background: #dcfce7; color: #166534; }
+    .badge-new { background: #dbeafe; color: #1d4ed8; }
+    .badge-best { background: #fef3c7; color: #b45309; }
+    .badge-rec { background: #d1fae5; color: #047857; }
+    #cart-modal .cart-panel { animation: slideIn .25s ease; }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: none; } }
+    @media (max-width: 640px) {
+      #cart-modal .cart-panel { animation: slideUp .25s ease; }
+      @keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+    }
+    body { padding-bottom: 4.5rem; }
+    @media (min-width: 640px) { body { padding-bottom: 1rem; } }
+    .home-row { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .home-row::-webkit-scrollbar { display: none; }
+    .product-card { animation: fadeUp .35s ease both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .animate-pulse { animation: pulse 1.5s cubic-bezier(.4,0,.6,1) infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+    #zoom-modal img { max-height: 90vh; max-width: 95vw; object-fit: contain; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <div class="bg-green-900 text-green-50 text-center text-[11px] sm:text-xs font-medium py-1.5 px-3">
+    <i class="fas fa-map-marker-alt mr-1 opacity-80"></i> Envíos a los 22 departamentos de Guatemala
+  </div>
+  <header class="bg-white/95 backdrop-blur border-b border-slate-100 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2.5 flex items-center gap-2 w-full">
+      <a href="#productos" class="flex items-center shrink-0" title="AGROMAXGTM">
+        <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center text-white text-xl shadow-sm">🌱</div>
+      </a>
+      <div class="flex-1 min-w-0 relative">
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+        <input id="buscador" type="search" placeholder="AGROMAXgtm" autocomplete="off"
+          class="w-full pl-9 pr-3 py-2.5 sm:py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 placeholder:font-semibold placeholder:tracking-wide focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500 focus:bg-white transition"
+          onkeyup="typeof filtrarProductos==='function'&&filtrarProductos()">
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" class="relative w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50" title="Favoritos" onclick="(function(){var n=(typeof getWishlist==='function'&&getWishlist().length)||0;alert(n?('Tienes '+n+' favoritos'):'Aún no tienes favoritos');})()">
+          <i class="far fa-heart"></i>
+          <span id="wish-count" class="hidden absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full">0</span>
+        </button>
+        <button type="button" onclick="toggleCart()" class="relative w-10 h-10 rounded-xl bg-green-600 text-white flex items-center justify-center hover:bg-green-700 transition shadow-sm" title="Carrito">
+          <i class="fas fa-shopping-cart"></i>
+          <span id="cart-count" class="absolute -top-0.5 -right-0.5 bg-amber-400 text-slate-900 text-[10px] font-bold min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="relative overflow-hidden bg-gradient-to-br from-green-800 via-green-700 to-emerald-600 text-white">
+    <div class="relative max-w-7xl mx-auto px-4 py-10 sm:py-14 md:py-16">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-medium mb-4 border border-white/20"><span class="text-amber-300">★</span> Guatemala · Asesoría y Entrega Confiable</span>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-3 leading-tight tracking-tight">Productividad para el campo guatemalteco</h1>
+        <p class="text-sm sm:text-base text-green-50/90 max-w-xl mb-6 leading-relaxed">Fertilizantes, foliares, protección de cultivos y herramientas de alta calidad con entrega directa a tu finca.</p>
+        <div class="flex flex-wrap gap-2.5">
+          <a href="#productos" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 px-5 py-3 rounded-2xl font-bold text-sm shadow-md transition">Ver productos →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="px-4 -mt-5 relative z-10">
+    <div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-100 p-4 sm:p-5 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div class="flex items-start gap-3 p-2"><div class="w-10 h-10 rounded-xl bg-green-50 text-green-700 flex items-center justify-center shrink-0"><i class="fas fa-truck"></i></div><div><p class="font-bold text-sm">Envío Nacional</p><p class="text-[11px] text-slate-500">A todo el país</p></div></div>
+      <div class="flex items-start gap-3 p-2"><div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"><i class="fas fa-headset"></i></div><div><p class="font-bold text-sm">Asesoría</p><p class="text-[11px] text-slate-500">Soporte por WhatsApp</p></div></div>
+      <div class="flex items-start gap-3 p-2"><div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0"><i class="fas fa-shield-alt"></i></div><div><p class="font-bold text-sm">Pago seguro</p><p class="text-[11px] text-slate-500">Stripe · efectivo</p></div></div>
+      <div class="flex items-start gap-3 p-2"><div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><i class="fas fa-seedling"></i></div><div><p class="font-bold text-sm">Calidad</p><p class="text-[11px] text-slate-500">Insumos confiables</p></div></div>
+    </div>
+  </section>
+
+  <section class="pt-6 pb-2 space-y-5">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="rounded-3xl overflow-hidden bg-gradient-to-br from-green-700 to-emerald-600 text-white p-5 sm:p-6 shadow-lg mb-5">
+        <p class="text-xs font-semibold text-green-100 mb-1">AGROMAXGTM</p>
+        <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">Insumos para el campo guatemalteco</h2>
+        <p class="text-sm text-green-50/90 mt-2 max-w-md">Fertilizantes, foliares y protección con asesoría por WhatsApp.</p>
+        <a href="#productos" class="inline-flex mt-4 bg-amber-400 text-slate-900 font-bold text-sm px-4 py-2.5 rounded-2xl">Ver catálogo</a>
+      </div>
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2"><h2 class="font-extrabold text-slate-900">Más vendidos</h2><a href="#productos" class="text-xs font-semibold text-green-700">Ver todos</a></div>
+        <div id="row-mas-vendidos" class="home-row flex gap-3 overflow-x-auto snap-x pb-1"></div>
+      </div>
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2"><h2 class="font-extrabold text-slate-900">Recomendados</h2></div>
+        <div id="row-recomendados" class="home-row flex gap-3 overflow-x-auto snap-x pb-1"></div>
+      </div>
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2"><h2 class="font-extrabold text-slate-900">Ofertas del día</h2></div>
+        <div id="row-ofertas" class="home-row flex gap-3 overflow-x-auto snap-x pb-1"></div>
+      </div>
+      <div id="sec-recientes" class="mb-2 hidden">
+        <div class="flex items-center justify-between mb-2"><h2 class="font-extrabold text-slate-900">Vistos recientemente</h2></div>
+        <div id="row-recientes" class="home-row flex gap-3 overflow-x-auto snap-x pb-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-8 pb-2">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-center justify-between mb-3"><h2 class="text-base sm:text-lg font-extrabold">Categorías Principales</h2><a href="#productos" class="text-sm font-semibold text-green-700 hover:underline">Ver todas</a></div>
+      <div class="flex flex-wrap gap-2" id="tabs">
+        <button type="button" onclick="filtrarCategoria('all', this)" class="cat-tab active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-semibold border-2 border-green-700 text-xs sm:text-sm transition"><span>🌾</span> Todos</button>
+        <button type="button" onclick="filtrarCategoria('Fertilizantes', this); document.getElementById('productos').scrollIntoView({behavior:'smooth'})" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-slate-600 hover:border-green-600 text-xs sm:text-sm transition"><span>🌱</span> Fertilizantes</button>
+        <button type="button" onclick="filtrarCategoria('Foliares', this); document.getElementById('productos').scrollIntoView({behavior:'smooth'})" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-slate-600 hover:border-green-600 text-xs sm:text-sm transition"><span>🍃</span> Foliares</button>
+        <button type="button" onclick="filtrarCategoria('Protección', this); document.getElementById('productos').scrollIntoView({behavior:'smooth'})" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-slate-600 hover:border-green-600 text-xs sm:text-sm transition"><span>🛡️</span> Protección</button>
+        <button type="button" onclick="filtrarCategoria('Herramientas', this); document.getElementById('productos').scrollIntoView({behavior:'smooth'})" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-slate-600 hover:border-green-600 text-xs sm:text-sm transition"><span>🔧</span> Herramientas</button>
+        <button type="button" onclick="filtrarCategoria('Accesorios', this); document.getElementById('productos').scrollIntoView({behavior:'smooth'})" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-slate-600 hover:border-green-600 text-xs sm:text-sm transition"><span>🧰</span> Accesorios</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="destacados" class="py-8 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 space-y-4">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Productos Destacados</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Toca cada sección para ver los productos</p>
+        </div>
+        <select id="orden-productos" onchange="cambiarOrden()" class="text-xs sm:text-sm border border-slate-200 rounded-xl px-2.5 py-2 bg-white text-slate-600">
+          <option value="relevancia">Orden</option>
+          <option value="precio-asc">Precio ↑</option>
+          <option value="precio-desc">Precio ↓</option>
+          <option value="nombre">Nombre A–Z</option>
+        </select>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <button type="button" data-toggle="panel-mas-vendidos" onclick="toggleSeccionDestacada('panel-mas-vendidos')" class="w-full flex items-center gap-3 p-3 sm:p-4 text-left hover:bg-amber-50/50 transition">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-sm shrink-0">🏆</div>
+          <div class="flex-1 min-w-0"><p class="font-extrabold text-slate-900 text-sm sm:text-base">Más vendidos</p><p class="text-[11px] sm:text-xs text-slate-500">Los favoritos del campo</p></div>
+          <i class="fas fa-chevron-down text-slate-400 transition-transform" data-chevron></i>
+        </button>
+        <div id="panel-mas-vendidos" class="border-t border-slate-100 px-3 pb-3 pt-2"><div id="grid-mas-vendidos" class="flex gap-3 overflow-x-auto snap-x pb-1"></div></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <button type="button" data-toggle="panel-recomendados" onclick="toggleSeccionDestacada('panel-recomendados')" class="w-full flex items-center gap-3 p-3 sm:p-4 text-left hover:bg-emerald-50/50 transition">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center text-2xl shadow-sm shrink-0">🌿</div>
+          <div class="flex-1 min-w-0"><p class="font-extrabold text-slate-900 text-sm sm:text-base">Recomendados</p><p class="text-[11px] sm:text-xs text-slate-500">Selección del equipo</p></div>
+          <i class="fas fa-chevron-down text-slate-400 transition-transform" data-chevron></i>
+        </button>
+        <div id="panel-recomendados" class="border-t border-slate-100 px-3 pb-3 pt-2"><div id="grid-recomendados" class="flex gap-3 overflow-x-auto snap-x pb-1"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="productos" class="py-10">
+    <div class="max-w-7xl mx-auto px-4">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">Catálogo completo</h2>
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <p id="productos-count" class="text-sm font-semibold text-slate-600 mr-auto">Cargando…</p>
+        <div class="flex items-center gap-1.5 text-xs">
+          <input id="precio-min" type="number" min="0" placeholder="Q min" class="w-20 border border-slate-200 rounded-xl px-2 py-1.5" onchange="filtrarProductos()">
+          <span class="text-slate-400">–</span>
+          <input id="precio-max" type="number" min="0" placeholder="Q max" class="w-20 border border-slate-200 rounded-xl px-2 py-1.5" onchange="filtrarProductos()">
+        </div>
+      </div>
+      <div id="lista-productos" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5"></div>
+    </div>
+  </section>
+
+  <section id="como-comprar" class="hidden" aria-hidden="true"></section>
+
+  <footer id="contacto" class="bg-slate-900 text-slate-300">
+    <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-green-700 flex items-center justify-center text-white text-xl">🌱</div>
+          <span class="text-white font-extrabold text-lg" data-cfg-brand>AGROMAXGTM</span>
+        </div>
+        <p class="text-sm text-slate-400 leading-relaxed">Insumos agrícolas de calidad para el campo guatemalteco. Asesoría y entrega confiable.</p>
+      </div>
+      <div>
+        <p class="text-white font-bold mb-3 text-sm uppercase tracking-wide">Contacto</p>
+        <a href="https://wa.me/50200000000" class="flex items-center gap-2 text-sm hover:text-green-400 mb-2"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <p class="text-sm text-slate-400"><i class="fas fa-map-marker-alt mr-2"></i>Guatemala</p>
+      </div>
+      <div>
+        <p class="text-white font-bold mb-3 text-sm uppercase tracking-wide">Horario de atención</p>
+        <p class="text-sm text-slate-400">Lunes a sábado</p>
+        <p class="text-sm text-slate-400">8:00 a.m. – 6:00 p.m.</p>
+      </div>
+      <div>
+        <p class="text-white font-bold mb-3 text-sm uppercase tracking-wide">Enlaces</p>
+        <a href="#productos" class="block text-sm hover:text-green-400 mb-1">Catálogo</a>
+      </div>
+    </div>
+    <div class="border-t border-slate-800 text-center text-xs text-slate-500 py-4">© 2026 AGROMAXGTM · Todos los derechos reservados</div>
+  </footer>
+
+  <div id="cart-modal" class="hidden fixed inset-0 z-[100]">
+    <div class="absolute inset-0 bg-black/50" onclick="toggleCart()"></div>
+    <div class="cart-panel absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-4 border-b flex justify-between items-center"><h3 class="font-bold text-lg">Tu carrito</h3><button type="button" onclick="toggleCart()" class="text-2xl text-slate-400">×</button></div>
+      <div id="cart-items" class="flex-1 overflow-auto p-4"></div>
+      <div class="p-4 border-t space-y-2">
+        <div class="flex justify-between font-bold text-lg"><span>Total</span><span id="cart-total">Q0.00</span></div>
+        <button type="button" onclick="abrirCheckout()" class="w-full py-3.5 rounded-2xl bg-green-600 text-white font-bold">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="product-modal" class="hidden fixed inset-0 z-[110]">
+    <div class="absolute inset-0 bg-black/50" onclick="document.getElementById('product-modal').classList.add('hidden')"></div>
+    <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-auto">
+      <div class="relative bg-slate-50">
+        <p id="det-social" class="absolute top-3 left-3 z-10 text-[11px] font-semibold bg-white/95 text-slate-700 px-2.5 py-1 rounded-full shadow-sm">AGROMAXGTM</p>
+        <img id="det-img" src="" alt="" class="w-full aspect-[4/5] sm:aspect-square object-cover">
+        <button type="button" onclick="document.getElementById('product-modal').classList.add('hidden')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 text-slate-600 shadow">×</button>
+        <div id="det-dots" class="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5"></div>
+        <button type="button" onclick="setDetGallery((window._detGalleryIndex||0)-1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow text-slate-600">‹</button>
+        <button type="button" onclick="setDetGallery((window._detGalleryIndex||0)+1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow text-slate-600">›</button>
+      </div>
+      <div class="p-4 space-y-3 pb-8">
+        <div class="flex items-start justify-between gap-2">
+          <h3 id="det-nombre" class="font-extrabold text-lg text-slate-900 flex-1"></h3>
+          <button type="button" id="det-share" class="w-10 h-10 rounded-xl border border-slate-200 text-slate-500 flex items-center justify-center shrink-0" title="Compartir"><i class="fas fa-share-alt"></i></button>
+        </div>
+        <p id="det-fabricante" class="hidden text-xs text-slate-500 font-medium"></p>
+        <p id="det-precio" class="text-green-700 font-extrabold text-xl"></p>
+        <p id="det-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+        <div id="det-reviews"></div>
+        <div id="det-relacionados" class="hidden"></div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="det-wish" class="w-12 h-12 rounded-xl border border-slate-200 text-slate-500 flex items-center justify-center"><i class="far fa-heart"></i></button>
+          <button type="button" id="det-add" class="flex-1 py-3.5 rounded-2xl bg-green-600 text-white font-bold shadow-sm">Agregar al carrito</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="checkout-modal" class="hidden fixed inset-0 z-[110]">
+    <div class="absolute inset-0 bg-black/50" onclick="document.getElementById('checkout-modal').classList.add('hidden')"></div>
+    <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-auto">
+      <div class="p-4 border-b flex justify-between items-center"><h3 class="font-bold text-lg">Datos de envío</h3><button type="button" onclick="document.getElementById('checkout-modal').classList.add('hidden')" class="text-2xl text-slate-400">×</button></div>
+      <div class="p-4 space-y-3">
+        <input id="ck-nombre" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Nombre completo">
+        <input id="ck-telefono" type="tel" class="w-full p-3 border rounded-xl text-sm" placeholder="Teléfono">
+        <input id="ck-direccion" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Dirección / municipio">
+        <input id="ck-nit" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="NIT (opcional)">
+        <input id="ck-referencia" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Referencia">
+        <p id="ck-error" class="hidden text-red-600 text-sm"></p>
+      </div>
+      <div class="p-4 border-t"><button type="button" id="ck-continuar" onclick="continuarCheckout()" class="w-full py-3.5 rounded-2xl text-white font-bold bg-green-600">Continuar</button></div>
+    </div>
+  </div>
+
+  <div id="zoom-modal" class="hidden fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4" onclick="cerrarZoom()">
+    <button type="button" class="absolute top-4 right-4 text-white text-3xl" onclick="cerrarZoom()">×</button>
+    <img id="zoom-img" src="" alt="Zoom" class="rounded-lg shadow-2xl" onclick="event.stopPropagation()">
+  </div>
+
+  <a href="https://wa.me/50200000000" target="_blank" class="fixed bottom-20 right-4 sm:bottom-6 z-40 w-14 h-14 rounded-full bg-green-500 hover:bg-green-600 text-white shadow-lg flex items-center justify-center text-2xl"><i class="fab fa-whatsapp"></i></a>
+
+  <nav id="agro-tabbar" class="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] sm:max-w-lg sm:mx-auto sm:rounded-t-2xl">
+    <div class="grid grid-cols-4 h-14">
+      <a href="#productos" class="flex flex-col items-center justify-center text-[10px] font-semibold text-green-700 gap-0.5"><i class="fas fa-home text-lg"></i>Inicio</a>
+      <button type="button" onclick="window.toggleMenuLateral&&toggleMenuLateral()" class="flex flex-col items-center justify-center text-[10px] font-semibold text-slate-500 gap-0.5"><i class="fas fa-compass text-lg"></i>Explorar</button>
+      <button type="button" onclick="typeof toggleCart==='function'&&toggleCart()" class="relative flex flex-col items-center justify-center text-[10px] font-semibold text-slate-500 gap-0.5"><i class="fas fa-shopping-cart text-lg"></i>Carrito<span id="tab-cart-count" class="hidden absolute top-1 right-1/4 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-amber-400 text-slate-900 text-[9px] font-bold flex items-center justify-center">0</span></button>
+      <button type="button" onclick="(function(){var n=(typeof getWishlist==='function'&&getWishlist().length)||0;alert(n?('Tienes '+n+' favoritos'):'Aún no tienes favoritos');})()" class="relative flex flex-col items-center justify-center text-[10px] font-semibold text-slate-500 gap-0.5"><i class="far fa-heart text-lg"></i>Favoritos<span id="tab-wish-count" class="hidden absolute top-1 right-1/4 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">0</span></button>
+    </div>
+  </nav>
+
+  <script src="./js/firebase-config.js"></script>
+  <script src="./js/config-loader.js"></script>
+  <script src="./js/header-ui.js"></script>
+  <script src="./js/catalogo.js"></script>
+</body>
+</html>
