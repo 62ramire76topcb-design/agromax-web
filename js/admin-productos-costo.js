@@ -184,6 +184,9 @@
         fabricanteDescripcion: ((document.getElementById('fabricanteDescripcion') || {}).value || '').trim(),
         fabricanteWeb: ((document.getElementById('fabricanteWeb') || {}).value || '').trim(),
         fabricanteLogo: githubAVercel(((document.getElementById('fabricanteLogo') || {}).value || '').trim()) || '',
+        masVendido: !!(document.getElementById('flag-masVendido') && document.getElementById('flag-masVendido').checked),
+        recomendado: !!(document.getElementById('flag-recomendado') && document.getElementById('flag-recomendado').checked),
+        oferta: !!(document.getElementById('flag-oferta') && document.getElementById('flag-oferta').checked),
         fecha: new Date()
       };
       if (!isNaN(costo) && costo >= 0) data.costo = costo;
