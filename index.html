@@ -4,6 +4,144 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AGROMAXGTM | Insumos Agrícolas Guatemala</title>
+  <meta name="description" content="AGROMAXGTM - Insumos agrícolas de calidad para el campo guatemalteco.">
+  <meta name="theme-color" content="#15803d">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .cat-tab.active { background: #15803d; color: #fff; border-color: #15803d; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .badge-sale { background: #dcfce7; color: #166534; }
+    body { padding-bottom: 4.5rem; }
+    @media (min-width: 640px) { body { padding-bottom: 1rem; } }
+    .home-row { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .home-row::-webkit-scrollbar { display: none; }
+  </style>
 </head>
-<body>RECOVERY</body>
+<body class="bg-slate-50 text-slate-800">
+  <div class="bg-green-900 text-green-50 text-center text-[11px] font-medium py-1.5 px-3">Envíos a los 22 departamentos de Guatemala</div>
+  <header class="bg-white/95 backdrop-blur border-b border-slate-100 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2.5 flex items-center gap-2 w-full">
+      <a href="#productos" class="flex items-center shrink-0"><div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center text-white text-xl">🌱</div></a>
+      <div class="flex-1 min-w-0 relative">
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input id="buscador" type="search" placeholder="AGROMAXgtm" class="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm" onkeyup="typeof filtrarProductos==='function'&&filtrarProductos()">
+      </div>
+      <button type="button" onclick="typeof toggleCart==='function'&&toggleCart()" class="relative w-10 h-10 rounded-xl bg-green-600 text-white flex items-center justify-center"><i class="fas fa-shopping-cart"></i><span id="cart-count" class="absolute -top-0.5 -right-0.5 bg-amber-400 text-slate-900 text-[10px] font-bold min-w-[1.15rem] h-[1.15rem] flex items-center justify-center rounded-full">0</span></button>
+    </div>
+  </header>
+  <section class="bg-gradient-to-br from-green-800 via-green-700 to-emerald-600 text-white px-4 py-10">
+    <h1 class="text-3xl font-extrabold mb-2">Productividad para el campo guatemalteco</h1>
+    <p class="text-sm text-green-50/90 mb-4">Fertilizantes, foliares, protección y herramientas con entrega a tu finca.</p>
+    <a href="#productos" class="inline-flex bg-amber-400 text-slate-900 px-5 py-3 rounded-2xl font-bold text-sm">Ver productos →</a>
+  </section>
+  <section class="pt-6 pb-2 space-y-5">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="mb-4"><h2 class="font-extrabold text-slate-900 mb-2">Más vendidos</h2><div id="row-mas-vendidos" class="home-row flex gap-3 overflow-x-auto snap-x pb-1"></div></div>
+      <div class="mb-4"><h2 class="font-extrabold text-slate-900 mb-2">Recomendados</h2><div id="row-recomendados" class="home-row flex gap-3 overflow-x-auto snap-x pb-1"></div></div>
+      <div class="mb-4"><h2 class="font-extrabold text-slate-900 mb-2">Ofertas del día</h2><div id="row-ofertas" class="home-row flex gap-3 overflow-x-auto snap-x pb-1"></div></div>
+      <div id="sec-recientes" class="mb-2 hidden"><h2 class="font-extrabold text-slate-900 mb-2">Vistos recientemente</h2><div id="row-recientes" class="home-row flex gap-3 overflow-x-auto snap-x pb-1"></div></div>
+    </div>
+  </section>
+  <section class="pt-8 pb-2"><div class="max-w-7xl mx-auto px-4"><div class="flex flex-wrap gap-2" id="tabs">
+    <button type="button" onclick="filtrarCategoria('all', this)" class="cat-tab active px-3.5 py-2 rounded-full font-semibold border-2 border-green-700 text-xs">🌾 Todos</button>
+    <button type="button" onclick="filtrarCategoria('Fertilizantes', this)" class="cat-tab px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-xs">🌱 Fertilizantes</button>
+    <button type="button" onclick="filtrarCategoria('Foliares', this)" class="cat-tab px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-xs">🍃 Foliares</button>
+    <button type="button" onclick="filtrarCategoria('Protección', this)" class="cat-tab px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-xs">🛡️ Protección</button>
+    <button type="button" onclick="filtrarCategoria('Herramientas', this)" class="cat-tab px-3.5 py-2 rounded-full font-semibold border-2 border-slate-200 text-xs">🔧 Herramientas</button>
+  </div></div></section>
+  <section id="productos" class="py-10"><div class="max-w-7xl mx-auto px-4">
+    <h2 class="text-xl font-extrabold mb-4">Catálogo completo</h2>
+    <p id="productos-count" class="text-sm font-semibold text-slate-600 mb-4">Cargando…</p>
+    <div id="lista-productos" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5"></div>
+  </div></section>
+  <footer id="contacto" class="bg-slate-900 text-slate-300 py-8 px-4 text-center text-sm">© 2026 AGROMAXGTM</footer>
+
+  <div id="cart-modal" class="hidden fixed inset-0 z-[100]">
+    <div class="absolute inset-0 bg-black/50" onclick="typeof toggleCart==='function'&&toggleCart()"></div>
+    <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-4 border-b flex justify-between"><h3 class="font-bold text-lg">Tu carrito</h3><button type="button" onclick="typeof toggleCart==='function'&&toggleCart()" class="text-2xl">×</button></div>
+      <div id="cart-items" class="flex-1 overflow-auto p-4"></div>
+      <div class="p-4 border-t"><div class="flex justify-between font-bold text-lg mb-2"><span>Total</span><span id="cart-total">Q0.00</span></div>
+      <button type="button" onclick="typeof abrirCheckout==='function'&&abrirCheckout()" class="w-full py-3.5 rounded-2xl bg-green-600 text-white font-bold">Continuar</button></div>
+    </div>
+  </div>
+
+  <div id="product-modal" class="hidden fixed inset-0 z-[110]">
+    <div class="absolute inset-0 bg-black/50" onclick="document.getElementById('product-modal').classList.add('hidden')"></div>
+    <div class="absolute bottom-0 sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-auto">
+      <div class="relative bg-slate-50">
+        <p id="det-social" class="absolute top-3 left-3 z-10 text-[11px] font-semibold bg-white/95 text-slate-700 px-2.5 py-1 rounded-full shadow-sm">AGROMAXGTM</p>
+        <img id="det-img" src="" alt="" class="w-full aspect-[4/5] sm:aspect-square object-cover cursor-zoom-in">
+        <button type="button" onclick="document.getElementById('product-modal').classList.add('hidden')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 text-slate-600 shadow text-xl leading-none">×</button>
+        <div id="det-dots" class="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5"></div>
+      </div>
+      <div class="p-4 space-y-3 pb-10">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="det-cat" class="text-xs font-semibold text-green-700 bg-green-50 px-2.5 py-1 rounded-full"></span>
+          <span id="det-unidad" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="flex items-start justify-between gap-2">
+          <h3 id="det-nombre" class="font-extrabold text-lg text-slate-900 flex-1 leading-snug"></h3>
+          <button type="button" id="det-share" class="w-10 h-10 rounded-xl border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><i class="fas fa-share-alt"></i></button>
+        </div>
+        <p id="det-fabricante" class="hidden text-sm text-green-700 font-semibold"></p>
+        <div id="det-reviews"></div>
+        <p id="det-precio" class="text-green-700 font-extrabold text-2xl"></p>
+        <p id="det-stock" class="text-xs font-semibold text-green-600"></p>
+        <div>
+          <p class="text-[10px] uppercase tracking-wide text-slate-400 font-bold mb-1">Descripción</p>
+          <p id="det-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+        </div>
+        <div id="det-fabricante-box" class="hidden"></div>
+        <div class="flex items-center gap-3">
+          <label class="text-sm font-semibold text-slate-600">Cantidad</label>
+          <input id="det-qty" type="number" min="1" value="1" class="w-16 border border-slate-200 rounded-xl px-2 py-2 text-center text-sm font-semibold">
+        </div>
+        <div id="det-relacionados" class="hidden"></div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="det-wish" class="w-12 h-12 rounded-xl border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><i class="far fa-heart"></i></button>
+          <button type="button" id="det-add" class="flex-1 py-3.5 rounded-2xl bg-green-600 text-white font-bold shadow-sm">Agregar al carrito</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="checkout-modal" class="hidden fixed inset-0 z-[110]">
+    <div class="absolute inset-0 bg-black/50" onclick="document.getElementById('checkout-modal').classList.add('hidden')"></div>
+    <div class="absolute bottom-0 w-full sm:max-w-md sm:left-1/2 sm:-translate-x-1/2 bg-white rounded-t-3xl shadow-2xl">
+      <div class="p-4 border-b flex justify-between"><h3 class="font-bold">Datos de envío</h3><button type="button" onclick="document.getElementById('checkout-modal').classList.add('hidden')" class="text-2xl">×</button></div>
+      <div class="p-4 space-y-3">
+        <input id="ck-nombre" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Nombre completo">
+        <input id="ck-telefono" type="tel" class="w-full p-3 border rounded-xl text-sm" placeholder="Teléfono">
+        <input id="ck-direccion" type="text" class="w-full p-3 border rounded-xl text-sm" placeholder="Dirección">
+        <p id="ck-error" class="hidden text-red-600 text-sm"></p>
+      </div>
+      <div class="p-4 border-t"><button type="button" id="ck-continuar" onclick="typeof continuarCheckout==='function'&&continuarCheckout()" class="w-full py-3.5 rounded-2xl text-white font-bold bg-green-600">Continuar</button></div>
+    </div>
+  </div>
+
+  <div id="zoom-modal" class="hidden fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4" onclick="typeof cerrarZoom==='function'&&cerrarZoom()">
+    <button type="button" class="absolute top-4 right-4 text-white text-3xl">×</button>
+    <img id="zoom-img" src="" alt="Zoom" class="rounded-lg" onclick="event.stopPropagation()">
+  </div>
+
+  <nav id="agro-tabbar" class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 sm:hidden">
+    <div class="grid grid-cols-4 h-14">
+      <a href="#productos" class="flex flex-col items-center justify-center text-[10px] font-semibold text-green-700 gap-0.5"><i class="fas fa-home text-lg"></i>Inicio</a>
+      <button type="button" class="flex flex-col items-center justify-center text-[10px] font-semibold text-slate-500 gap-0.5"><i class="fas fa-compass text-lg"></i>Explorar</button>
+      <button type="button" onclick="typeof toggleCart==='function'&&toggleCart()" class="flex flex-col items-center justify-center text-[10px] font-semibold text-slate-500 gap-0.5"><i class="fas fa-shopping-cart text-lg"></i>Carrito</button>
+      <button type="button" class="flex flex-col items-center justify-center text-[10px] font-semibold text-slate-500 gap-0.5"><i class="far fa-heart text-lg"></i>Favoritos</button>
+    </div>
+  </nav>
+
+  <script src="./js/firebase-config.js"></script>
+  <script src="./js/config-loader.js"></script>
+  <script src="./js/header-ui.js"></script>
+  <script src="./js/catalogo.js"></script>
+  <script src="./js/catalogo-modulos.js"></script>
+</body>
 </html>
