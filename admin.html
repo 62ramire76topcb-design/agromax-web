@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#15803d">
   <title>AGROMAXGTM - Panel Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
@@ -11,17 +12,30 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <style>
-    body { background: #f1f5f9; }
+    :root {
+      --agro-green-600: #16a34a;
+      --agro-green-700: #15803d;
+      --agro-shadow: 0 4px 20px rgba(15,23,42,.06);
+    }
+    body { background: #f8fafc; -webkit-font-smoothing: antialiased; }
     .nav-group { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; padding: 14px 12px 4px; font-weight: 600; }
-    .nav-item { transition: background 0.15s, color 0.15s; }
+    .nav-item { transition: background 0.15s, color 0.15s; border-radius: 0.85rem; }
     .nav-item:hover { background: #f0fdf4; }
-    #main-content { scroll-behavior: smooth; }
+    #main-content { scroll-behavior: smooth; background: #f8fafc; }
+    #main-content .bg-white { box-shadow: var(--agro-shadow); }
+    #main-content input:focus, #main-content select:focus, #main-content textarea:focus {
+      border-color: var(--agro-green-600) !important;
+      box-shadow: 0 0 0 3px rgba(22,163,74,.15);
+      outline: none;
+    }
     body.agro-dark { background: #0f172a !important; }
-    body.agro-dark #main-content { color: #e2e8f0; }
+    body.agro-dark #main-content { color: #e2e8f0; background: #0f172a; }
+    body.agro-dark #main-content .bg-white { background: #1e293b !important; border-color: #334155 !important; color: #e2e8f0; }
     @media (max-width: 767px) {
       #main-content h1 { font-size: 1.35rem !important; line-height: 1.3 !important; }
       #main-content .text-4xl, #main-content .text-5xl { font-size: 1.5rem !important; }
       #main-content .text-3xl { font-size: 1.25rem !important; }
+      #main-content { padding: 1rem !important; }
     }
   </style>
 </head>
@@ -31,6 +45,7 @@
   <script src="./js/config-loader.js"></script>
   <script src="./ticket.js"></script>
   <script src="./js/inventario-auto.js"></script>
+  <script src="./js/agro-theme.js"></script>
   <script src="./js/admin-utils.js"></script>
   <script src="./js/admin.js"></script>
   <script src="./js/admin-security.js"></script>
