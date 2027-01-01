@@ -12,13 +12,17 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     html { scroll-behavior: smooth; }
-    .cat-tab.active { background: #15803d; color: #fff; border-color: #15803d; }
-    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .cat-tab.active { background: #15803d; color: #fff; border-color: #15803d; box-shadow: 0 2px 8px rgba(21,128,61,.25); }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; letter-spacing: .02em; }
     .badge-sale { background: #dcfce7; color: #166534; }
-    body { padding-bottom: 4.5rem; }
+    .badge-hot { background: #fef3c7; color: #b45309; }
+    body { padding-bottom: 4.5rem; -webkit-font-smoothing: antialiased; }
     @media (min-width: 640px) { body { padding-bottom: 1rem; } }
-    .home-row { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .home-row { -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x mandatory; }
     .home-row::-webkit-scrollbar { display: none; }
+    .home-row > * { scroll-snap-align: start; }
+    #buscador:focus { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.15); outline: none; background: #fff; }
+    #agro-tabbar { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800">
@@ -28,12 +32,12 @@
       <a href="#productos" class="flex items-center shrink-0"><div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center text-white text-xl">🌱</div></a>
       <div class="flex-1 min-w-0 relative">
         <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-        <input id="buscador" type="search" placeholder="AGROMAXgtm" class="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm" onkeyup="typeof filtrarProductos==='function'&&filtrarProductos()" onkeydown="if(event.key==='Enter'){event.preventDefault();typeof agroBuscarYAbrir==='function'&&agroBuscarYAbrir();}">
+        <input id="buscador" type="search" placeholder="Buscar fertilizantes, herramientas..." class="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm" onkeyup="typeof filtrarProductos==='function'&&filtrarProductos()" onkeydown="if(event.key==='Enter'){event.preventDefault();typeof agroBuscarYAbrir==='function'&&agroBuscarYAbrir();}">
       </div>
       <button type="button" onclick="typeof toggleCart==='function'&&toggleCart()" class="relative w-10 h-10 rounded-xl bg-green-600 text-white flex items-center justify-center"><i class="fas fa-shopping-cart"></i><span id="cart-count" class="absolute -top-0.5 -right-0.5 bg-amber-400 text-slate-900 text-[10px] font-bold min-w-[1.15rem] h-[1.15rem] flex items-center justify-center rounded-full">0</span></button>
     </div>
   </header>
-  <section class="bg-gradient-to-br from-green-800 via-green-700 to-emerald-600 text-white px-4 py-10">
+  <section class="bg-gradient-to-br from-green-800 via-green-700 to-emerald-600 text-white px-4 py-11 sm:py-14 relative overflow-hidden">
     <h1 class="text-3xl font-extrabold mb-2">Productividad para el campo guatemalteco</h1>
     <p class="text-sm text-green-50/90 mb-4">Fertilizantes, foliares, protección y herramientas con entrega a tu finca.</p>
   </section>
@@ -152,6 +156,7 @@
   <script src="./js/firebase-config.js"></script>
   <script src="./js/config-loader.js"></script>
   <script src="./js/header-ui.js"></script>
+  <script src="./js/agro-theme.js"></script>
   <script src="./js/catalogo.js"></script>
   <script src="./js/catalogo-modulos.js"></script>
 </body>
