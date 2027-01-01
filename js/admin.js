@@ -15,8 +15,8 @@ function mostrarLogin() {
         </div>
         <h1 class="text-3xl font-bold text-center mb-2">AGROMAXGTM</h1>
         <p class="text-center text-green-600 mb-8">Panel de Administracion</p>
-        <input id="email" type="email" value="62ramire76topcb@gmail.com" class="w-full p-4 border rounded-2xl mb-4">
-        <input id="password" type="password" value="Maycol123@" class="w-full p-4 border rounded-2xl mb-6">
+        <input id="email" type="email" placeholder="Email" class="w-full p-4 border rounded-2xl mb-4" autocomplete="username">
+        <input id="password" type="password" placeholder="Contraseña" class="w-full p-4 border rounded-2xl mb-6" autocomplete="current-password">
         <button onclick="login()" class="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-2xl font-bold text-lg">Ingresar al Panel</button>
       </div>
     </div>`;
@@ -36,7 +36,7 @@ async function login() {
 function mostrarPanelPrincipal() {
   document.getElementById('app').innerHTML = `
     <div class="flex h-screen">
-      <div class="w-72 bg-white border-r shadow-xl">
+      <div id="admin-sidebar" class="w-72 bg-white border-r shadow-xl">
         <div class="p-6 border-b bg-green-700 text-white">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center text-green-700 text-3xl">🌱</div>
@@ -56,12 +56,14 @@ function mostrarPanelPrincipal() {
           <a onclick="mostrarSeccion('pedidos')" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-green-50 cursor-pointer"><i class="fas fa-receipt"></i> Pedidos</a>
           <a href="scan.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-green-50 cursor-pointer"><i class="fas fa-barcode"></i> Scan de Productos</a>
           <a onclick="mostrarSeccion('productos')" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-green-50 cursor-pointer"><i class="fas fa-list"></i> Productos</a>
+          <a onclick="mostrarSeccion('config')" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-green-50 cursor-pointer"><i class="fas fa-cog"></i> Configuración</a>
           <a onclick="logout()" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-red-50 text-red-600 mt-12"><i class="fas fa-sign-out-alt"></i> Cerrar Sesion</a>
         </nav>
       </div>
       <div class="flex-1 overflow-auto p-8" id="main-content"></div>
     </div>`;
   mostrarSeccion('dashboard');
+  setTimeout(function () { if (typeof cargarConfigGlobal === 'function') cargarConfigGlobal(); }, 400);
 }
 
 function mostrarSeccion(seccion) {
@@ -71,6 +73,9 @@ function mostrarSeccion(seccion) {
   else if (seccion === 'masiva') mostrarSubidaMasiva();
   else if (seccion === 'pedidos') mostrarPedidos();
   else if (seccion === 'productos') mostrarTablaProductos();
+  else if (seccion === 'config' || seccion === 'configuracion') {
+    if (typeof mostrarConfiguracion === 'function') return mostrarConfiguracion();
+  }
 }
 
 async function mostrarDashboard() {
@@ -97,6 +102,9 @@ async function mostrarDashboard() {
 }
 
 function mostrarFormularioAgregar(producto = null) {
+  if (typeof window.mostrarFormularioProducto === 'function') {
+    return window.mostrarFormularioProducto(producto);
+  }
   if (typeof window.mostrarFormularioAgregarPro === 'function') {
     return window.mostrarFormularioAgregarPro(producto);
   }
@@ -118,18 +126,17 @@ function mostrarFormularioAgregar(producto = null) {
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label class="text-xs font-semibold text-slate-500 uppercase">Costo compra (Q)</label>
-          <input id="costo" type="number" step="0.01" min="0" value="${costoVal}" placeholder="0.00" class="w-full mt-1 p-4 border rounded-2xl" oninput="if(window._margenPreview)window._margenPreview()">
+          <input id="costo" type="number" step="0.01" min="0" value="${costoVal}" placeholder="0.00" class="w-full mt-1 p-4 border rounded-2xl">
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-500 uppercase">Precio venta (Q) *</label>
-          <input id="precio" type="number" step="0.01" value="${producto && producto.precio != null ? producto.precio : ''}" placeholder="0.00" class="w-full mt-1 p-4 border rounded-2xl" oninput="if(window._margenPreview)window._margenPreview()">
+          <input id="precio" type="number" step="0.01" value="${producto && producto.precio != null ? producto.precio : ''}" placeholder="0.00" class="w-full mt-1 p-4 border rounded-2xl">
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-500 uppercase">Stock</label>
           <input id="stock" type="number" value="${producto && producto.stock != null ? producto.stock : 50}" class="w-full mt-1 p-4 border rounded-2xl">
         </div>
       </div>
-      <div id="margen-preview" class="px-4 py-3 rounded-2xl bg-slate-50 border text-sm text-slate-500">Ingresa costo y precio para ver margen</div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="text-xs font-semibold text-slate-500 uppercase">Unidad</label>
@@ -138,60 +145,35 @@ function mostrarFormularioAgregar(producto = null) {
         <div>
           <label class="text-xs font-semibold text-slate-500 uppercase">Categoria</label>
           <select id="categoria" class="w-full mt-1 p-4 border rounded-2xl bg-white">
-            <option value="Fertilizantes" ${producto && producto.categoria === 'Fertilizantes' ? 'selected' : ''}>Fertilizantes</option>
-            <option value="Foliares" ${producto && producto.categoria === 'Foliares' ? 'selected' : ''}>Foliares</option>
-            <option value="Proteccion" ${producto && (producto.categoria === 'Proteccion' || producto.categoria === 'Protección') ? 'selected' : ''}>Proteccion</option>
-            <option value="Herramientas" ${producto && producto.categoria === 'Herramientas' ? 'selected' : ''}>Herramientas</option>
-            <option value="Accesorios" ${producto && producto.categoria === 'Accesorios' ? 'selected' : ''}>Accesorios</option>
+            <option value="Fertilizantes">Fertilizantes</option>
+            <option value="Foliares">Foliares</option>
+            <option value="Proteccion">Proteccion</option>
+            <option value="Herramientas">Herramientas</option>
+            <option value="Accesorios">Accesorios</option>
           </select>
         </div>
       </div>
       <div>
-        <label class="text-xs font-semibold text-slate-500 uppercase">Descripcion / comentarios (catalogo)</label>
-        <textarea id="descripcion" rows="3" placeholder="Descripcion del producto para el catalogo" class="w-full mt-1 p-4 border rounded-2xl text-sm">${desc}</textarea>
+        <label class="text-xs font-semibold text-slate-500 uppercase">Descripcion</label>
+        <textarea id="descripcion" rows="3" class="w-full mt-1 p-4 border rounded-2xl text-sm">${desc}</textarea>
       </div>
       <div class="rounded-2xl border border-green-200 bg-green-50 p-4 space-y-2">
         <label class="block text-sm font-bold text-green-800">URL de la imagen</label>
-        <input id="imageUrl" type="text" value="${imgUrl.replace(/"/g, '"')}"
-          placeholder="https://agromax-web.vercel.app/images/productos/fertilizantes/IMG_0185.jpeg"
-          class="w-full p-3 border rounded-2xl text-sm bg-white">
-        <p class="text-xs text-slate-500">Pega el link de GitHub/Vercel o ImgBB</p>
-        <label class="block text-sm font-semibold text-slate-600 mt-2">O subir archivo (opcional)</label>
+        <input id="imageUrl" type="text" value="${imgUrl.replace(/"/g, '"')}" class="w-full p-3 border rounded-2xl text-sm bg-white">
         <input id="imagen" type="file" accept="image/*" class="w-full p-3 border rounded-2xl text-sm bg-white">
       </div>
       <button onclick="guardarProducto()" class="w-full bg-green-600 text-white py-4 rounded-2xl font-bold">${producto ? 'Actualizar' : 'Guardar'} Producto</button>
     </div>`;
-
-  window._margenPreview = function () {
-    const precio = parseFloat((document.getElementById('precio') || {}).value) || 0;
-    const costo = parseFloat((document.getElementById('costo') || {}).value) || 0;
-    const el = document.getElementById('margen-preview');
-    if (!el) return;
-    if (!precio || !costo) {
-      el.innerHTML = '<span class="text-slate-400">Ingresa costo y precio para ver margen</span>';
-      return;
-    }
-    const m = precio - costo;
-    const pct = (m / precio) * 100;
-    const color = pct < 20 ? 'text-red-600' : pct < 35 ? 'text-amber-600' : 'text-emerald-600';
-    el.innerHTML = '<span class="' + color + ' font-bold">Margen: Q' + m.toFixed(2) + ' (' + pct.toFixed(1) + '%)</span>';
-  };
-  setTimeout(window._margenPreview, 50);
 }
 
 async function guardarProducto() {
-  if (document.getElementById('costo') && document.getElementById('margen-preview') && typeof window.guardarProductoPro === 'function' && document.getElementById('descripcion')) {
-    // Prefer pro saver when full pro form is active
+  if (typeof window.guardarProductoPro === 'function' && document.getElementById('imageUrl')) {
+    try { return await window.guardarProductoPro(); } catch (e) { /* fallback */ }
   }
-  if (typeof window.guardarProductoPro === 'function' && document.getElementById('margen-preview') && document.getElementById('imageUrl')) {
-    try { return await window.guardarProductoPro(); } catch (e) { /* fallback below */ }
-  }
-
   const nombre = document.getElementById('nombre').value.trim();
   const precio = parseFloat(document.getElementById('precio').value);
   const stock = parseInt(document.getElementById('stock').value) || 0;
   if (!nombre || !precio) return alert('Nombre y precio son obligatorios');
-
   try {
     let imageUrl = (document.getElementById('imageUrl') && document.getElementById('imageUrl').value || '').trim();
     const file = document.getElementById('imagen') && document.getElementById('imagen').files[0];
@@ -205,24 +187,20 @@ async function guardarProducto() {
       }
     }
     if (!imageUrl) imageUrl = 'https://picsum.photos/id/201/600/400';
-
-    const costoEl = document.getElementById('costo');
-    const descEl = document.getElementById('descripcion');
     const data = {
-      nombre,
-      precio,
-      stock,
+      nombre, precio, stock,
       unidad: document.getElementById('unidad').value,
       categoria: document.getElementById('categoria').value,
       imageUrl,
       fecha: new Date()
     };
+    const costoEl = document.getElementById('costo');
     if (costoEl) {
       const c = parseFloat(costoEl.value);
       data.costo = (!isNaN(c) && c >= 0) ? c : 0;
     }
+    const descEl = document.getElementById('descripcion');
     if (descEl) data.descripcion = (descEl.value || '').trim();
-
     if (productoEditandoId) {
       await db.collection('productos').doc(productoEditandoId).update(data);
       alert('Producto actualizado');
@@ -237,13 +215,14 @@ async function guardarProducto() {
 }
 
 function mostrarTablaProductos() {
+  if (typeof window.mostrarProductosAdmin === 'function') return window.mostrarProductosAdmin();
   const content = document.getElementById('main-content');
   content.innerHTML = '<h1 class="text-3xl font-bold mb-6">Productos Registrados</h1><div id="tabla-productos" class="bg-white rounded-3xl shadow overflow-hidden"></div>';
   db.collection('productos').orderBy('fecha', 'desc').onSnapshot(snapshot => {
     let html = '<table class="w-full"><thead><tr class="bg-gray-100"><th class="p-4 text-left">Producto</th><th class="p-4">Categoria</th><th class="p-4 text-center">Stock</th><th class="p-4 text-right">Precio</th><th class="p-4">Acciones</th></tr></thead><tbody>';
     snapshot.forEach(doc => {
       const p = doc.data();
-      html += '<tr class="border-t hover:bg-gray-50"><td class="p-4">' + (p.nombre || '') + '</td><td class="p-4">' + (p.categoria || '') + '</td><td class="p-4 text-center ' + ((p.stock || 0) < 10 ? 'text-red-600 font-bold' : '') + '">' + (p.stock || 0) + '</td><td class="p-4 text-right font-bold">Q' + p.precio + '</td><td class="p-4"><button onclick="editarProducto(\'' + doc.id + '\')" class="text-blue-600 mx-2">Editar</button><button onclick="eliminarProducto(\'' + doc.id + '\')" class="text-red-600">Eliminar</button></td></tr>';
+      html += '<tr class="border-t hover:bg-gray-50"><td class="p-4">' + (p.nombre || '') + '</td><td class="p-4">' + (p.categoria || '') + '</td><td class="p-4 text-center">' + (p.stock || 0) + '</td><td class="p-4 text-right font-bold">Q' + p.precio + '</td><td class="p-4"><button onclick="editarProducto(\'' + doc.id + '\')" class="text-blue-600 mx-2">Editar</button><button onclick="eliminarProducto(\'' + doc.id + '\')" class="text-red-600">Eliminar</button></td></tr>';
     });
     html += '</tbody></table>';
     document.getElementById('tabla-productos').innerHTML = html;
@@ -315,42 +294,24 @@ async function subirProductosMasivos() {
 
 function estadoBadge(estado) {
   const estilos = { 'Pendiente': 'bg-yellow-100 text-yellow-800', 'Pagado': 'bg-green-100 text-green-800', 'En proceso': 'bg-blue-100 text-blue-800', 'Entregado': 'bg-gray-100 text-gray-700', 'Cancelado': 'bg-red-100 text-red-700' };
-  const cls = estilos[estado] || 'bg-gray-100 text-gray-600';
-  return '<span class="px-3 py-1 ' + cls + ' rounded-full text-sm font-medium">' + (estado || 'Pendiente') + '</span>';
-}
-
-function renderListaPedidos() {
-  const lista = document.getElementById('lista-pedidos');
-  if (!lista) return;
-  let filtrados = filtroPedidos === 'todos' ? pedidosData : pedidosData.filter(p => (p.estado || 'Pendiente') === filtroPedidos);
-  if (!filtrados.length) { lista.innerHTML = '<p class="text-center py-16 text-gray-400">No hay pedidos</p>'; return; }
-  let html = '';
-  filtrados.forEach(p => {
-    const estado = p.estado || 'Pendiente';
-    html += '<div class="bg-white rounded-3xl shadow p-6 mb-4"><div class="flex justify-between"><div><p class="font-bold text-lg">' + (p.cliente || 'Cliente') + '</p><p class="text-sm text-gray-500">' + (p.fechaTexto || '') + '</p></div>' + estadoBadge(estado) + '</div><div class="mt-3 font-bold">Total: Q' + Number(p.total || 0).toFixed(2) + '</div></div>';
-  });
-  lista.innerHTML = html;
-}
-
-function setFiltroPedidos(filtro) { filtroPedidos = filtro; renderListaPedidos(); }
-
-async function cambiarEstadoPedido(id, nuevoEstado) {
-  try { await db.collection('pedidos').doc(id).update({ estado: nuevoEstado, actualizado: new Date() }); }
-  catch (e) { alert('Error: ' + e.message); }
-}
-
-async function eliminarPedido(id) {
-  if (!confirm('Eliminar este pedido?')) return;
-  try { await db.collection('pedidos').doc(id).delete(); } catch (e) { alert('Error: ' + e.message); }
+  return '<span class="px-3 py-1 rounded-full text-xs font-bold ' + (estilos[estado] || 'bg-gray-100') + '">' + (estado || '—') + '</span>';
 }
 
 function mostrarPedidos() {
   document.getElementById('main-content').innerHTML = '<h1 class="text-3xl font-bold mb-6">Pedidos</h1><div id="lista-pedidos" class="space-y-4"></div>';
-  if (unsubscribePedidos) unsubscribePedidos();
-  unsubscribePedidos = db.collection('pedidos').orderBy('fecha', 'desc').onSnapshot(snap => {
-    pedidosData = [];
-    snap.forEach(doc => pedidosData.push({ id: doc.id, ...doc.data() }));
-    renderListaPedidos();
+  if (typeof renderListaPedidos === 'function') renderListaPedidos();
+}
+
+function renderListaPedidos() {
+  const box = document.getElementById('lista-pedidos');
+  if (!box) return;
+  db.collection('pedidos').orderBy('fecha', 'desc').limit(50).onSnapshot(snap => {
+    let html = '';
+    snap.forEach(doc => {
+      const p = doc.data();
+      html += '<div class="bg-white p-4 rounded-2xl shadow border"><div class="flex justify-between"><span class="font-bold">' + (p.nombre || p.cliente || 'Pedido') + '</span>' + estadoBadge(p.estado) + '</div></div>';
+    });
+    box.innerHTML = html || '<p class="text-slate-500">Sin pedidos</p>';
   });
 }
 
