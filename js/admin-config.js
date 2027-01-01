@@ -25,6 +25,8 @@ function defaultConfig() {
     logoUrl: '',
     colorPrimario: '#15803d',
     colorAcento: '#16a34a',
+    colorSidebar: '#14532d',
+    promptMaster: '',
     mensajeTicket: '¡Gracias por su compra!',
     pieTicket: 'Caja Mostrador',
     serieFactura: 'A',
@@ -41,7 +43,6 @@ function defaultConfig() {
     temaAdmin: 'claro',
     mostrarReloj: true,
     mostrarBadgePedidos: true,
-    // Preferencias por rol (visual)
     rolesUI: {
       admin: { densidad: 'normal', mostrarKPIs: true },
       supervisor: { densidad: 'normal', mostrarKPIs: true },
@@ -55,13 +56,43 @@ function defaultConfig() {
 function aplicarTemaConfig() {
   var cfg = window.AGROMAX_CONFIG || defaultConfig();
   try {
-    document.documentElement.style.setProperty('--agro-primary', cfg.colorPrimario || '#15803d');
-    document.documentElement.style.setProperty('--agro-accent', cfg.colorAcento || '#16a34a');
+    var primary = cfg.colorPrimario || '#15803d';
+    var accent = cfg.colorAcento || '#16a34a';
+    var sidebar = cfg.colorSidebar || '#14532d';
+    document.documentElement.style.setProperty('--agro-primary', primary);
+    document.documentElement.style.setProperty('--agro-accent', accent);
+    document.documentElement.style.setProperty('--agro-sidebar', sidebar);
     if (cfg.temaAdmin === 'oscuro') {
       document.body.classList.add('agro-dark');
     } else {
       document.body.classList.remove('agro-dark');
     }
+    var sb = document.getElementById('admin-sidebar');
+    if (!sb) {
+      var shell = document.querySelector('#app .flex.h-screen > div:first-child');
+      if (shell) {
+        shell.id = 'admin-sidebar';
+        sb = shell;
+      }
+    }
+    if (sb) {
+      sb.style.background = 'linear-gradient(180deg, ' + sidebar + ' 0%, ' + primary + ' 160%)';
+      sb.style.color = '#e2e8f0';
+      sb.style.borderRight = '1px solid rgba(255,255,255,0.08)';
+      var head = sb.querySelector('.border-b, .p-6');
+      if (head) {
+        head.style.background = 'transparent';
+        head.style.borderColor = 'rgba(255,255,255,0.1)';
+        head.style.color = '#fff';
+      }
+      sb.querySelectorAll('nav a').forEach(function (a) {
+        if (a.className.indexOf('text-red') >= 0) return;
+        a.style.color = 'rgba(255,255,255,0.85)';
+        a.onmouseenter = function () { this.style.background = 'rgba(255,255,255,0.1)'; };
+        a.onmouseleave = function () { this.style.background = 'transparent'; };
+      });
+    }
+    try { localStorage.setItem('agro_color_sidebar', sidebar); } catch (e2) {}
   } catch (e) {}
 }
 
@@ -84,6 +115,7 @@ window.mostrarConfiguracion = async function () {
     tabCfg('catalogo', 'Catálogo') +
     tabCfg('alertas', 'Alertas') +
     tabCfg('roles', 'Por rol') +
+    tabCfg('sistema', 'Sistema') +
     '</div>' +
     '<div id="cfg-body" class="max-w-2xl"></div>' +
     '<div class="mt-4 flex flex-wrap gap-2">' +
@@ -116,6 +148,7 @@ window.cfgTab = function (id) {
   else if (id === 'catalogo') body.innerHTML = formCatalogo(cfg);
   else if (id === 'alertas') body.innerHTML = formAlertas(cfg);
   else if (id === 'roles') body.innerHTML = formRolesUI(cfg);
+  else if (id === 'sistema') body.innerHTML = formSistema(cfg);
 };
 
 function field(label, id, value, type, placeholder) {
@@ -163,18 +196,45 @@ function formEmpresa(cfg) {
 }
 
 function formVisual(cfg) {
+  var sb = cfg.colorSidebar || '#14532d';
+  var presets = [
+    { n: 'Verde AGROMAX', c: '#14532d' },
+    { n: 'Verde bosque', c: '#166534' },
+    { n: 'Esmeralda', c: '#064e3b' },
+    { n: 'Slate oscuro', c: '#0f172a' },
+    { n: 'Azul noche', c: '#1e3a5f' },
+    { n: 'Café tierra', c: '#44403c' }
+  ];
+  var presetHtml = '<div class="mb-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Presets pestaña izquierda</label>' +
+    '<div class="flex flex-wrap gap-2 mt-2">' +
+    presets.map(function (p) {
+      return '<button type="button" onclick="document.getElementById(\'cfg-sidebar\').value=\'' + p.c + '\';aplicarPreviewSidebar(\'' + p.c + '\')" ' +
+        'class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50" title="' + p.c + '">' +
+        '<span class="inline-block w-3 h-3 rounded-full mr-1.5 align-middle" style="background:' + p.c + '"></span>' + p.n + '</button>';
+    }).join('') + '</div></div>';
+
   return card('Aspecto visual del panel',
     field('Color primario', 'cfg-color1', cfg.colorPrimario || '#15803d', 'color') +
     field('Color acento', 'cfg-color2', cfg.colorAcento || '#16a34a', 'color') +
+    field('Color pestaña izquierda (sidebar)', 'cfg-sidebar', sb, 'color') +
+    presetHtml +
     '<div class="mb-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Tema del admin</label>' +
     '<select id="cfg-tema" class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm bg-white">' +
     '<option value="claro"' + (cfg.temaAdmin !== 'oscuro' ? ' selected' : '') + '>Claro (profesional)</option>' +
     '<option value="oscuro"' + (cfg.temaAdmin === 'oscuro' ? ' selected' : '') + '>Oscuro</option></select></div>' +
     check('Mostrar reloj en el header', 'cfg-reloj', cfg.mostrarReloj !== false) +
     check('Badge de pedidos nuevos', 'cfg-badge', cfg.mostrarBadgePedidos !== false) +
-    '<p class="text-xs text-slate-400 mt-2">Los colores se aplican de inmediato al guardar. El tema oscuro afecta el fondo general del panel.</p>'
+    '<p class="text-xs text-slate-400 mt-2">Los colores se aplican al guardar. Puedes previsualizar el sidebar con los presets.</p>'
   );
 }
+
+window.aplicarPreviewSidebar = function (hex) {
+  var sb = document.getElementById('admin-sidebar') || document.querySelector('#app .flex.h-screen > div:first-child');
+  if (!sb) return;
+  var primary = (document.getElementById('cfg-color1') || {}).value || '#15803d';
+  sb.style.background = 'linear-gradient(180deg, ' + hex + ' 0%, ' + primary + ' 160%)';
+  sb.style.color = '#e2e8f0';
+};
 
 function formTicket(cfg) {
   return card('Tickets e impresión',
@@ -231,6 +291,91 @@ function formRolesUI(cfg) {
   return card('Preferencias por rol', html);
 }
 
+function formSistema(cfg) {
+  var masterDefault = [
+    'PROMPT MÁSTER VISUAL — AGROMAX (index + admin)',
+    '',
+    'Marca: verdes #16a34a / #15803d / #14532d, superficie #f8fafc, radios 1–1.25rem.',
+    'INDEX: buscador focus verde, hero gradiente, filas snap, cards con sombra, modal detalle Amazon-style, tabbar blur.',
+    'ADMIN: sidebar con color configurable, cards con sombra, inputs focus verde, dark mode, toasts.',
+    'REGLA: cambios en módulos (*-modulos.js / agro-theme.js); no romper Firebase, Stripe ni WhatsApp.'
+  ].join('\n');
+  var promptVal = (cfg.promptMaster && String(cfg.promptMaster).trim()) ? cfg.promptMaster : masterDefault;
+
+  return card('Prompt máster del sistema',
+    '<p class="text-sm text-slate-500 mb-2">Guía visual y de producto para AGROMAX. Se guarda en la config de empresa.</p>' +
+    area('Prompt máster', 'cfg-prompt-master', promptVal, 10) +
+    '<div class="flex flex-wrap gap-2 mt-2">' +
+    '<button type="button" onclick="copiarPromptMaster()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50"><i class="fas fa-copy mr-1"></i> Copiar</button>' +
+    '<button type="button" onclick="restaurarPromptMaster()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50"><i class="fas fa-undo mr-1"></i> Restaurar default</button>' +
+    '</div>'
+  ) + card('Caché y mantenimiento',
+    '<p class="text-sm text-slate-600 mb-3">Limpia datos locales del navegador (preferencias temporales, carrito, vistas recientes). No borra productos ni pedidos en Firebase.</p>' +
+    '<div class="flex flex-wrap gap-2">' +
+    '<button type="button" onclick="limpiarCacheAgromax()" class="px-4 py-3 rounded-2xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white"><i class="fas fa-broom mr-1"></i> Limpiar caché local</button>' +
+    '<button type="button" onclick="limpiarCacheAgromax(true)" class="px-4 py-3 rounded-2xl text-sm font-semibold border border-red-200 text-red-600 bg-white hover:bg-red-50"><i class="fas fa-trash-alt mr-1"></i> Limpiar + recargar</button>' +
+    '</div>' +
+    '<p id="cfg-cache-msg" class="text-xs text-slate-400 mt-3"></p>'
+  );
+}
+
+window.copiarPromptMaster = function () {
+  var ta = document.getElementById('cfg-prompt-master');
+  if (!ta) return;
+  var t = ta.value || '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function () {
+      if (typeof adminToast === 'function') adminToast('Prompt copiado', 'ok');
+    });
+  } else {
+    ta.select();
+    document.execCommand('copy');
+    if (typeof adminToast === 'function') adminToast('Prompt copiado', 'ok');
+  }
+};
+
+window.restaurarPromptMaster = function () {
+  var ta = document.getElementById('cfg-prompt-master');
+  if (!ta) return;
+  ta.value = [
+    'PROMPT MÁSTER VISUAL — AGROMAX (index + admin)',
+    '',
+    'Marca: verdes #16a34a / #15803d / #14532d, superficie #f8fafc, radios 1–1.25rem.',
+    'INDEX: buscador focus verde, hero gradiente, filas snap, cards con sombra, modal detalle Amazon-style, tabbar blur.',
+    'ADMIN: sidebar con color configurable, cards con sombra, inputs focus verde, dark mode, toasts.',
+    'REGLA: cambios en módulos (*-modulos.js / agro-theme.js); no romper Firebase, Stripe ni WhatsApp.'
+  ].join('\n');
+  if (typeof adminToast === 'function') adminToast('Prompt restaurado (guarda para persistir)', 'info');
+};
+
+window.limpiarCacheAgromax = async function (reload) {
+  var keys = [];
+  try {
+    for (var i = localStorage.length - 1; i >= 0; i--) {
+      var k = localStorage.key(i);
+      if (!k) continue;
+      if (/agro|agromax|cart|carrito|recent|favorit|cfg|theme/i.test(k)) {
+        keys.push(k);
+        localStorage.removeItem(k);
+      }
+    }
+  } catch (e) {}
+  try { sessionStorage.clear(); } catch (e2) {}
+  try {
+    if (window.caches && caches.keys) {
+      var names = await caches.keys();
+      await Promise.all(names.map(function (n) { return caches.delete(n); }));
+    }
+  } catch (e3) {}
+  var msg = document.getElementById('cfg-cache-msg');
+  var text = 'Caché limpia. Claves locales eliminadas: ' + (keys.length ? keys.join(', ') : 'ninguna específica') + '.';
+  if (msg) msg.textContent = text;
+  if (typeof adminToast === 'function') adminToast('Caché local limpiada', 'ok');
+  if (reload) {
+    setTimeout(function () { location.reload(); }, 600);
+  }
+};
+
 function leerFormConfig() {
   var prev = window.AGROMAX_CONFIG || defaultConfig();
   var rolesUI = prev.rolesUI || defaultConfig().rolesUI;
@@ -262,6 +407,8 @@ function leerFormConfig() {
     logoUrl: val('cfg-logo', prev.logoUrl),
     colorPrimario: val('cfg-color1', prev.colorPrimario),
     colorAcento: val('cfg-color2', prev.colorAcento),
+    colorSidebar: val('cfg-sidebar', prev.colorSidebar || '#14532d'),
+    promptMaster: val('cfg-prompt-master', prev.promptMaster || ''),
     temaAdmin: val('cfg-tema', prev.temaAdmin),
     mostrarReloj: chk('cfg-reloj', prev.mostrarReloj),
     mostrarBadgePedidos: chk('cfg-badge', prev.mostrarBadgePedidos),
@@ -285,9 +432,7 @@ function leerFormConfig() {
 }
 
 window.guardarTodaConfig = async function () {
-  // Fusionar lo visible del tab actual + resto en memoria
   var data = leerFormConfig();
-  // Si el usuario no visitó todos los tabs, los inputs no existen: leerForm ya usa prev
   try {
     await db.collection('config').doc('empresa').set(data, { merge: true });
     window.AGROMAX_CONFIG = data;
@@ -309,7 +454,6 @@ window.exportarConfig = function () {
   a.click();
 };
 
-// Auto-cargar config al iniciar si hay auth
 (function () {
   var prev = window.mostrarSeccion;
   window.mostrarSeccion = function (s) {
