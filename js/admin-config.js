@@ -335,7 +335,19 @@ window.cfgCambiarMercado = function (id) {
   cfgTab('mercados', true);
 };
 
-function formImpuestos(c){return card('Impuestos y precios',field('Nombre del impuesto','cfg-tax-name',c.impuestoNombre||'IVA')+field('Porcentaje (%)','cfg-tax-rate',c.impuestoPorcentaje!=null?c.impuestoPorcentaje:12,'number')+check('Los precios publicados ya incluyen el impuesto','cfg-tax-included',c.impuestoIncluido!==false)+'<p class="text-xs text-slate-500">Configurable por mercado. No altera automáticamente los cálculos del POS ni del catálogo.</p>')}
+function formImpuestos(c) {
+  var id = c.mercadoActivo || 'GT';
+  var m = (c.mercados || {})[id] || {};
+  var tax = m.impuesto || {};
+  var us = id === 'US';
+  return card('Impuestos del mercado activo',
+    '<div class="mb-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Mercado</label><select id="cfg-market-active" onchange="cfgCambiarMercado(this.value)" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + (!us ? ' selected' : '') + '>Guatemala · IVA</option><option value="US"' + (us ? ' selected' : '') + '>Estados Unidos · Sales tax</option></select></div>' +
+    field('Nombre del impuesto', 'cfg-market-tax-name', tax.nombre || (us ? 'Sales tax' : 'IVA')) +
+    field('Porcentaje (%)', 'cfg-market-tax-rate', tax.porcentaje != null ? tax.porcentaje : (us ? 0 : 12), 'number') +
+    check('Los precios publicados incluyen el impuesto', 'cfg-market-tax-included', tax.incluido === true) +
+    '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">En Estados Unidos la tasa varía por jurisdicción. Esta configuración no sustituye un motor fiscal ni calcula automáticamente impuestos estatales/locales.</p>'
+  );
+}
 function formComercial(c){var m=['Efectivo','Tarjeta','Transferencia','Credito'],a=Array.isArray(c.metodosPago)?c.metodosPago:m;return card('Reglas comerciales',check('Permitir descuentos','cfg-discounts',c.permitirDescuentos!==false)+field('Descuento máximo (%)','cfg-discount-max',c.descuentoMaximo!=null?c.descuentoMaximo:10,'number')+check('Permitir ventas al crédito','cfg-credit',c.permitirCredito!==false)+field('Compra mínima','cfg-min-order',c.compraMinima!=null?c.compraMinima:0,'number')+'<div class="mt-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Métodos de pago</label>'+m.map(function(x,i){return check(x,'cfg-pay-'+i,a.indexOf(x)>=0)}).join('')+'</div><p class="text-xs text-slate-500">Son preferencias guardadas; POS y catálogo deben validarlas para imponerlas.</p>')}
 function formRolesUI(cfg) {
   var roles = cfg.rolesUI || defaultConfig().rolesUI;
