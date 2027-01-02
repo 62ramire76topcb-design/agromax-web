@@ -5,6 +5,11 @@
     else document.addEventListener('DOMContentLoaded', fn);
   }
 
+  function money(amount) {
+    if (typeof window.formatAgroMoney === 'function') return window.formatAgroMoney(amount);
+    return 'Q' + Number(amount || 0).toLocaleString('es-GT');
+  }
+
   function setText(id, text) {
     var el = document.getElementById(id);
     if (el) el.textContent = text == null ? '' : String(text);
@@ -98,7 +103,7 @@
           var modal = document.getElementById('product-modal');
           if (modal) modal.classList.remove('hidden');
           setText('det-nombre', p0.nombre || '');
-          setText('det-precio', 'Q' + Number(p0.precio || 0).toLocaleString('es-GT'));
+          setText('det-precio', money(p0.precio));
           setText('det-desc', p0.descripcion || p0.detalle || 'Insumo agrícola de calidad AGROMAXGTM.');
           setText('det-cat', p0.categoria || 'Producto');
           setText('det-unidad', p0.unidad || '');
@@ -189,18 +194,42 @@
     if (best >= 0 && bestScore >= 50 && typeof window.abrirDetalle === 'function') window.abrirDetalle(best);
   };
 
+  function aplicarMonedaCatalogo(root) {
+    if (typeof window.formatAgroMoney !== 'function' || !root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var raw = (node.nodeValue || '').trim();
+      var match = raw.match(/^Q\s*([\d,]+(?:\.[\d]{1,2})?)$/);
+      if (!match) return;
+      var amount = Number(match[1].replace(/,/g, ''));
+      if (Number.isFinite(amount)) { var formatted = window.formatAgroMoney(amount); if (formatted !== raw) node.nodeValue = node.nodeValue.replace(raw, formatted); }
+    });
+  }
+
   function boot() {
+    aplicarMonedaCatalogo(document.body);
+    if (!window._agroMoneyObserver && document.body) {
+      window._agroMoneyObserver = new MutationObserver(function () { aplicarMonedaCatalogo(document.body); });
+      window._agroMoneyObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    aplicarMonedaCatalogo(document.getElementById('lista-productos'));
+    ['row-mas-vendidos','row-recomendados','row-ofertas','row-recientes','grid-mas-vendidos','grid-recomendados','product-modal','cart-modal'].forEach(function(id) {
+      aplicarMonedaCatalogo(document.getElementById(id));
+    });
     wrapAbrirDetalle();
     limpiarCards();
     var grid = document.getElementById('lista-productos');
     if (grid && !grid._agroObs) {
-      var obs = new MutationObserver(function () { limpiarCards(); wrapAbrirDetalle(); });
+      var obs = new MutationObserver(function () { limpiarCards(); wrapAbrirDetalle(); aplicarMonedaCatalogo(grid); });
       obs.observe(grid, { childList: true, subtree: true });
       grid._agroObs = true;
     }
   }
 
-  ready(function () {
+  ready(async function () {
+    if (typeof window.cargarConfigPublica === 'function') { try { await window.cargarConfigPublica(); } catch (e) {} }
     boot();
     var n = 0;
     var t = setInterval(function () {
