@@ -23,8 +23,35 @@ window.defaultAgroConfig = function () {
   };
 };
 
+window.getAgroMarketConfig = function (marketId) {
+  var cfg = window.AGROMAX_CONFIG || window.defaultAgroConfig();
+  var id = marketId || cfg.mercadoActivo || 'GT';
+  var defaults = id === 'US'
+    ? { activo: true, pais: 'Estados Unidos', moneda: '$', monedaCodigo: 'USD', idioma: 'en', locale: 'en-US', formatoFecha: 'MM/DD/YYYY', zonaHoraria: 'America/New_York', impuesto: { nombre: 'Sales tax', porcentaje: 0, incluido: false, modelo: 'sales_tax_local' }, metodosPago: ['Cash','Card','Bank transfer','Credit'] }
+    : { activo: true, pais: 'Guatemala', moneda: 'Q', monedaCodigo: 'GTQ', idioma: 'es', locale: 'es-GT', formatoFecha: 'DD/MM/YYYY', zonaHoraria: 'America/Guatemala', impuesto: { nombre: 'IVA', porcentaje: 12, incluido: true, modelo: 'vat' }, metodosPago: ['Efectivo','Tarjeta','Transferencia','Credito'] };
+  var stored = cfg.mercados && cfg.mercados[id] ? cfg.mercados[id] : {};
+  return Object.assign({}, defaults, stored, { impuesto: Object.assign({}, defaults.impuesto, stored.impuesto || {}) });
+};
+window.formatAgroMoney = function (amount, marketId) {
+  var m = window.getAgroMarketConfig(marketId);
+  var n = Number(amount) || 0;
+  try { return m.moneda + n.toLocaleString(m.locale || 'es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  catch (e) { return m.moneda + n.toFixed(2); }
+};
 window.getAgroConfig = function () {
-  return Object.assign({}, window.defaultAgroConfig(), window.AGROMAX_CONFIG || {});
+  var base = Object.assign({}, window.defaultAgroConfig(), window.AGROMAX_CONFIG || {});
+  var market = window.getAgroMarketConfig(base.mercadoActivo || 'GT');
+  return Object.assign(base, {
+    moneda: market.moneda,
+    pais: market.pais,
+    idioma: market.idioma,
+    formatoFecha: market.formatoFecha,
+    zonaHoraria: market.zonaHoraria,
+    metodosPago: market.metodosPago,
+    impuestoNombre: market.impuesto.nombre,
+    impuestoPorcentaje: market.impuesto.porcentaje,
+    impuestoIncluido: market.impuesto.incluido
+  });
 };
 
 window.cargarConfigPublica = async function () {
