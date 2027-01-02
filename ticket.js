@@ -113,7 +113,7 @@ function abrirTicket(carrito, total, metodoPago, montoRecibido = 0, cambio = 0, 
     (descuento > 0 ? '<div class="row"><span>Descuento' + (promoNombre ? ' (' + promoNombre + ')' : '') + '</span><span>-' + mon + descuento.toFixed(2) + '</span></div>' : '') +
     '<div class="row grand"><span>TOTAL</span><span>' + mon + Number(total).toFixed(2) + '</span></div></div>' +
     '<div class="meta" style="margin-top:10px"><strong>Pago:</strong> ' + metodoPago + '</div>' +
-    (metodoPago === 'Efectivo'
+    ((metodoPago === 'Efectivo' || metodoPago === 'Cash')
       ? '<div class="meta">Recibido: ' + mon + Number(montoRecibido).toFixed(2) + '</div>' +
         '<div class="meta"><strong>Cambio: ' + mon + Number(cambio).toFixed(2) + '</strong></div>'
       : '') +
