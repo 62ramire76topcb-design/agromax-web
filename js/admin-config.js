@@ -38,7 +38,7 @@ function defaultConfig() {
     mercadoActivo: 'GT',
     mercados: {
       GT: { activo: true, pais: 'Guatemala', moneda: 'Q', monedaCodigo: 'GTQ', idioma: 'es', locale: 'es-GT', formatoFecha: 'DD/MM/YYYY', zonaHoraria: 'America/Guatemala', impuesto: { nombre: 'IVA', porcentaje: 12, incluido: true, modelo: 'vat' }, metodosPago: ['Efectivo', 'Tarjeta', 'Transferencia', 'Credito'] },
-      US: { activo: true, pais: 'Estados Unidos', moneda: '$', monedaCodigo: 'USD', idioma: 'en', locale: 'en-US', formatoFecha: 'MM/DD/YYYY', zonaHoraria: 'America/New_York', impuesto: { nombre: 'Sales tax', porcentaje: 0, incluido: false, modelo: 'sales_tax_local' }, metodosPago: ['Cash', 'Card', 'Bank transfer', 'Credit'] }
+      US: { activo: false, pais: 'Estados Unidos', moneda: '$', monedaCodigo: 'USD', idioma: 'en', locale: 'en-US', formatoFecha: 'MM/DD/YYYY', zonaHoraria: 'America/New_York', impuesto: { nombre: 'Sales tax', porcentaje: 0, incluido: false, modelo: 'sales_tax_local' }, metodosPago: ['Cash', 'Card', 'Bank transfer', 'Credit'] }
     },
     impuestoNombre: 'IVA', impuestoPorcentaje: 12, impuestoIncluido: true,
     permitirDescuentos: true, descuentoMaximo: 10, permitirCredito: true, compraMinima: 0,
@@ -308,7 +308,7 @@ function formMercados(c) {
   return card('Mercados independientes — Guatemala y Estados Unidos',
     '<p class="text-sm text-slate-600 mb-4">Configura moneda, idioma, zona horaria, impuestos y métodos de pago por mercado. Guatemala queda como mercado principal por defecto.</p>' +
     '<div class="mb-4"><label class="text-[11px] uppercase text-slate-400 font-semibold">Editar mercado</label><select id="cfg-market-active" onchange="cfgCambiarMercado(this.value)" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + (active === 'GT' ? ' selected' : '') + '>Guatemala · principal</option><option value="US"' + (active === 'US' ? ' selected' : '') + '>Estados Unidos · secundario</option></select></div>' +
-    check('Mercado habilitado', 'cfg-market-enabled', m.activo !== false) +
+    check('Mercado habilitado', 'cfg-market-enabled', m.activo != null ? m.activo !== false : active !== 'US') +
     field('País', 'cfg-market-country', m.pais || defaults.pais) +
     '<div class="grid grid-cols-2 gap-3">' + field('Moneda (símbolo)', 'cfg-market-symbol', m.moneda || defaults.moneda) + field('Código ISO', 'cfg-market-code', m.monedaCodigo || defaults.monedaCodigo) + '</div>' +
     '<div class="grid grid-cols-2 gap-3">' + field('Idioma', 'cfg-market-language', m.idioma || defaults.idioma) + field('Locale', 'cfg-market-locale', m.locale || defaults.locale) + '</div>' +
