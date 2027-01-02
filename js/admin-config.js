@@ -372,17 +372,17 @@ window.limpiarCacheAgromax = async function (reload) {
     for (var i = localStorage.length - 1; i >= 0; i--) {
       var k = localStorage.key(i);
       if (!k) continue;
-      if (/agro|agromax|cart|carrito|recent|favorit|cfg|theme/i.test(k)) {
+      if (/^(agromax|agro)[:_-]/i.test(k)) {
         keys.push(k);
         localStorage.removeItem(k);
       }
     }
   } catch (e) {}
-  try { sessionStorage.clear(); } catch (e2) {}
+  try { for (var j = sessionStorage.length - 1; j >= 0; j--) { var sk = sessionStorage.key(j); if (sk && /^(agromax|agro)[:_-]/i.test(sk)) sessionStorage.removeItem(sk); } } catch (e2) {}
   try {
     if (window.caches && caches.keys) {
       var names = await caches.keys();
-      await Promise.all(names.map(function (n) { return caches.delete(n); }));
+      await Promise.all(names.filter(function (n) { return /^(agromax|agro)[:_-]/i.test(n); }).map(function (n) { return caches.delete(n); }));
     }
   } catch (e3) {}
   var msg = document.getElementById('cfg-cache-msg');
