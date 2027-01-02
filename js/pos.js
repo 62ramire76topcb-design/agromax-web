@@ -441,7 +441,7 @@ function aplicarMonedaPOS(root) {
     const match = raw.match(/^Q\\s*([\\d,]+(?:\\.\\d{1,2})?)(.*)$/);
     if (!match) return;
     const amount = Number(match[1].replace(/,/g, ""));
-    if (Number.isFinite(amount)) node.nodeValue = node.nodeValue.replace(raw, formatAgroMoney(amount) + match[2]);
+    if (Number.isFinite(amount)) { const formatted = formatAgroMoney(amount) + match[2]; if (formatted !== raw) node.nodeValue = node.nodeValue.replace(raw, formatted); }
   });
 }
 function instalarFormatoMonedaPOS() {
