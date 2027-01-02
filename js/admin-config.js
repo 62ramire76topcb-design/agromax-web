@@ -146,8 +146,8 @@ function tabCfg(id, label) {
     'class="cfgtab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-white text-slate-600 border-slate-200">' + label + '</button>';
 }
 
-window.cfgTab = function (id) {
-  if (AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_TAB) AGROMAX_CONFIG_DRAFT = leerFormConfig();
+window.cfgTab = function (id, skipRead) {
+  if (!skipRead && AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_TAB) AGROMAX_CONFIG_DRAFT = leerFormConfig();
   AGROMAX_CONFIG_TAB = id;
   document.querySelectorAll('.cfgtab').forEach(function (b) {
     var on = b.getAttribute('data-cfgtab') === id;
@@ -325,9 +325,14 @@ function formMercados(c) {
 }
 window.cfgCambiarMercado = function (id) {
   if (id !== 'GT' && id !== 'US') return;
-  AGROMAX_CONFIG_DRAFT = leerFormConfig();
-  AGROMAX_CONFIG_DRAFT.mercadoActivo = id;
-  cfgTab('mercados');
+  var selector = document.getElementById('cfg-market-active');
+  var previous = (AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_DRAFT.mercadoActivo) || 'GT';
+  if (selector) selector.value = previous;
+  var draft = leerFormConfig();
+  if (selector) selector.value = id;
+  draft.mercadoActivo = id;
+  AGROMAX_CONFIG_DRAFT = draft;
+  cfgTab('mercados', true);
 };
 
 function formImpuestos(c){return card('Impuestos y precios',field('Nombre del impuesto','cfg-tax-name',c.impuestoNombre||'IVA')+field('Porcentaje (%)','cfg-tax-rate',c.impuestoPorcentaje!=null?c.impuestoPorcentaje:12,'number')+check('Los precios publicados ya incluyen el impuesto','cfg-tax-included',c.impuestoIncluido!==false)+'<p class="text-xs text-slate-500">Configurable por mercado. No altera automáticamente los cálculos del POS ni del catálogo.</p>')}
@@ -529,6 +534,8 @@ window.guardarTodaConfig = async function () {
   AGROMAX_CONFIG_DRAFT = leerFormConfig(); var data = AGROMAX_CONFIG_DRAFT;
   if (!Number.isFinite(data.impuestoPorcentaje)||data.impuestoPorcentaje<0||data.impuestoPorcentaje>100||!Number.isFinite(data.descuentoMaximo)||data.descuentoMaximo<0||data.descuentoMaximo>100||!Number.isFinite(data.compraMinima)||data.compraMinima<0){alert('Revisa los porcentajes (0–100) y la compra mínima.');return;}
   if(!data.metodosPago.length){alert('Selecciona al menos un método de pago.');return;}
+  var marketKeys = ['GT','US'];
+  for (var mi=0; mi<marketKeys.length; mi++) { var market=data.mercados && data.mercados[marketKeys[mi]]; if (market && market.activo && (!market.metodosPago || !market.metodosPago.length)) { alert('Selecciona al menos un método de pago para ' + market.pais + '.'); return; } if (market && market.impuesto && (!Number.isFinite(market.impuesto.porcentaje) || market.impuesto.porcentaje < 0 || market.impuesto.porcentaje > 100)) { alert('Revisa la tasa de impuesto de ' + market.pais + '.'); return; } }
   try {
     await db.collection('config').doc('empresa').set(data, { merge: true });
     window.AGROMAX_CONFIG = data;
