@@ -204,7 +204,7 @@
       var match = raw.match(/^Q\s*([\d,]+(?:\.[\d]{1,2})?)$/);
       if (!match) return;
       var amount = Number(match[1].replace(/,/g, ''));
-      if (Number.isFinite(amount)) node.nodeValue = node.nodeValue.replace(raw, window.formatAgroMoney(amount));
+      if (Number.isFinite(amount)) { var formatted = window.formatAgroMoney(amount); if (formatted !== raw) node.nodeValue = node.nodeValue.replace(raw, formatted); }
     });
   }
 
