@@ -54,6 +54,30 @@ function defaultConfig() {
     temaAdmin: 'claro',
     mostrarReloj: true,
     mostrarBadgePedidos: true,
+    inventarioConfig: {
+      permitirStockNegativo: false, reservarStockPedido: true, alertarStockBajo: true,
+      exigirCodigoProducto: false, permitirProductosInactivos: true, diasAlertaVencimiento: 30
+    },
+    comprasConfig: {
+      exigirProveedor: true, requerirAprobacion: false, actualizarCostoPromedio: true,
+      permitirCompraCredito: true, validarRecepcionCompleta: false
+    },
+    clientesConfig: {
+      requerirTelefono: false, bloquearDuplicados: false, permitirCredito: true,
+      limiteCreditoDefault: 0, diasCreditoDefault: 30, pedirNIT: false
+    },
+    enviosConfig: {
+      habilitado: true, permitirRetiro: true, costoBase: 0, envioGratisDesde: 0,
+      diasEntregaEstimados: 2, confirmarAntesDespachar: true
+    },
+    notificacionesConfig: {
+      pedidoNuevo: true, ventaAnulada: true, stockBajo: true, compraRecibida: false,
+      canalPanel: true, canalEmail: false, canalWhatsApp: false
+    },
+    reportesConfig: {
+      periodoDefault: '30d', incluirCostos: true, incluirMargen: true,
+      permitirCSV: true, permitirImpresion: true
+    },
     rolesUI: {
       admin: { densidad: 'normal', mostrarKPIs: true },
       supervisor: { densidad: 'normal', mostrarKPIs: true },
@@ -117,7 +141,7 @@ window.mostrarConfiguracion = async function () {
   c.innerHTML =
     '<div class="mb-4">' +
     '<h1 class="text-2xl md:text-3xl font-bold text-slate-900">Configuración</h1>' +
-    '<p class="text-sm text-slate-500">Empresa, tickets, caja, catálogo y preferencias visuales</p></div>' +
+    '<p class="text-sm text-slate-500">Centro de control: empresa, operaciones, clientes, logística, reportes y sistema</p></div>' +
     '<div class="flex flex-wrap gap-1.5 mb-4" id="cfg-tabs">' +
     tabCfg('empresa', 'Empresa') +
     tabCfg('visual', 'Visual') +
@@ -125,6 +149,9 @@ window.mostrarConfiguracion = async function () {
     tabCfg('caja', 'Caja') +
     tabCfg('catalogo', 'Catálogo') +
     tabCfg('alertas', 'Alertas') +
+    tabCfg('inventario', 'Inventario') + tabCfg('compras', 'Compras') +
+    tabCfg('clientes', 'Clientes') + tabCfg('envios', 'Envíos') +
+    tabCfg('notificaciones', 'Notificaciones') + tabCfg('reportes', 'Reportes') +
     tabCfg('regional', 'Regional') + tabCfg('mercados', 'Mercados GT / US') + tabCfg('impuestos', 'Impuestos') + tabCfg('comercial', 'Reglas comerciales') +
     tabCfg('roles', 'Por rol') +
     tabCfg('sistema', 'Sistema') +
@@ -162,6 +189,12 @@ window.cfgTab = function (id, skipRead) {
   else if (id === 'caja') body.innerHTML = formCaja(cfg);
   else if (id === 'catalogo') body.innerHTML = formCatalogo(cfg);
   else if (id === 'alertas') body.innerHTML = formAlertas(cfg);
+  else if (id === 'inventario') body.innerHTML = formInventario(cfg);
+  else if (id === 'compras') body.innerHTML = formCompras(cfg);
+  else if (id === 'clientes') body.innerHTML = formClientes(cfg);
+  else if (id === 'envios') body.innerHTML = formEnvios(cfg);
+  else if (id === 'notificaciones') body.innerHTML = formNotificaciones(cfg);
+  else if (id === 'reportes') body.innerHTML = formReportes(cfg);
   else if (id === 'regional') body.innerHTML = formRegional(cfg);
   else if (id === 'mercados') body.innerHTML = formMercados(cfg);
   else if (id === 'impuestos') body.innerHTML = formImpuestos(cfg);
@@ -284,6 +317,88 @@ function formAlertas(cfg) {
     field('Stock mínimo global (aviso)', 'cfg-stock-min', cfg.stockMinimoGlobal != null ? cfg.stockMinimoGlobal : 5, 'number') +
     field('Días para alertar vencimiento de lotes', 'cfg-dias-vence', cfg.diasAlertaVence != null ? cfg.diasAlertaVence : 30, 'number') +
     field('Zona horaria', 'cfg-tz', cfg.zonaHoraria || 'America/Guatemala')
+  );
+}
+
+
+function selectCfg(label, id, value, options) {
+  return '<div class="mb-3"><label class="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">' + label + '</label>' +
+    '<select id="' + id + '" class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm bg-white">' +
+    options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(value) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
+    '</select></div>';
+}
+function cfgSectionNote(text) {
+  return '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-xl p-3 mt-2">' + text + '</p>';
+}
+function formInventario(c) {
+  var x = c.inventarioConfig || {};
+  return card('Control de inventario',
+    check('Alertar cuando un producto alcance el stock mínimo', 'cfg-inv-low', x.alertarStockBajo !== false) +
+    check('Reservar existencias cuando un pedido queda pendiente', 'cfg-inv-reserve', x.reservarStockPedido !== false) +
+    check('Permitir inventario negativo', 'cfg-inv-negative', x.permitirStockNegativo === true) +
+    check('Exigir código o SKU al crear productos', 'cfg-inv-sku', x.exigirCodigoProducto === true) +
+    check('Permitir productos inactivos en consultas administrativas', 'cfg-inv-inactive', x.permitirProductosInactivos !== false) +
+    field('Días de anticipación para vencimiento', 'cfg-inv-expiry', x.diasAlertaVencimiento != null ? x.diasAlertaVencimiento : (c.diasAlertaVence || 30), 'number') +
+    cfgSectionNote('Preferencias guardadas en la configuración central. Las reglas de reserva y bloqueo deben conectarse al flujo de inventario antes de aplicarse a las operaciones.')
+  );
+}
+function formCompras(c) {
+  var x = c.comprasConfig || {};
+  return card('Compras y proveedores',
+    check('Exigir proveedor en cada compra', 'cfg-buy-supplier', x.exigirProveedor !== false) +
+    check('Solicitar aprobación antes de confirmar una compra', 'cfg-buy-approve', x.requerirAprobacion === true) +
+    check('Actualizar costo promedio al recibir mercancía', 'cfg-buy-average', x.actualizarCostoPromedio !== false) +
+    check('Permitir registrar compras a crédito', 'cfg-buy-credit', x.permitirCompraCredito !== false) +
+    check('Validar recepción completa antes de cerrar la compra', 'cfg-buy-receive', x.validarRecepcionCompleta === true) +
+    cfgSectionNote('La aprobación y el costo promedio requieren conexión con el módulo de compras y recepción. Guardar estas preferencias no cambia por sí solo el proceso actual.')
+  );
+}
+function formClientes(c) {
+  var x = c.clientesConfig || {};
+  return card('Clientes y crédito',
+    check('Solicitar teléfono al registrar un cliente', 'cfg-customer-phone', x.requerirTelefono === true) +
+    check('Bloquear clientes duplicados por teléfono o identificación', 'cfg-customer-duplicates', x.bloquearDuplicados === true) +
+    check('Permitir crédito a clientes', 'cfg-customer-credit', x.permitirCredito !== false) +
+    check('Solicitar NIT / identificación fiscal', 'cfg-customer-taxid', x.pedirNIT === true) +
+    field('Límite de crédito predeterminado', 'cfg-customer-limit', x.limiteCreditoDefault != null ? x.limiteCreditoDefault : 0, 'number') +
+    field('Días de crédito predeterminados', 'cfg-customer-days', x.diasCreditoDefault != null ? x.diasCreditoDefault : 30, 'number') +
+    cfgSectionNote('El límite y los días son valores predeterminados de configuración. Deben validarse en ventas y cuentas por cobrar para imponerlos.')
+  );
+}
+function formEnvios(c) {
+  var x = c.enviosConfig || {};
+  return card('Envíos y entregas',
+    check('Habilitar entregas a domicilio', 'cfg-ship-enabled', x.habilitado !== false) +
+    check('Permitir retiro en tienda', 'cfg-ship-pickup', x.permitirRetiro !== false) +
+    check('Exigir confirmación antes de despachar', 'cfg-ship-confirm', x.confirmarAntesDespachar !== false) +
+    field('Costo base de envío', 'cfg-ship-cost', x.costoBase != null ? x.costoBase : 0, 'number') +
+    field('Monto para envío gratis', 'cfg-ship-free', x.envioGratisDesde != null ? x.envioGratisDesde : 0, 'number') +
+    field('Días estimados de entrega', 'cfg-ship-days', x.diasEntregaEstimados != null ? x.diasEntregaEstimados : 2, 'number') +
+    cfgSectionNote('Los importes se interpretan en la moneda del mercado activo. El cálculo y las reglas de despacho requieren integración con pedidos y entregas.')
+  );
+}
+function formNotificaciones(c) {
+  var x = c.notificacionesConfig || {};
+  return card('Notificaciones operativas',
+    check('Avisar en el panel cuando ingrese un pedido', 'cfg-not-order', x.pedidoNuevo !== false) +
+    check('Avisar cuando se anule una venta', 'cfg-not-cancel', x.ventaAnulada !== false) +
+    check('Avisar por stock bajo', 'cfg-not-stock', x.stockBajo !== false) +
+    check('Avisar cuando se reciba una compra', 'cfg-not-purchase', x.compraRecibida === true) +
+    check('Canal de notificaciones dentro del panel', 'cfg-not-panel', x.canalPanel !== false) +
+    check('Canal de correo electrónico', 'cfg-not-email', x.canalEmail === true) +
+    check('Canal de WhatsApp', 'cfg-not-whatsapp', x.canalWhatsApp === true) +
+    cfgSectionNote('Los canales Email y WhatsApp son preferencias; no se enviarán mensajes hasta configurar y conectar sus servicios de notificación.')
+  );
+}
+function formReportes(c) {
+  var x = c.reportesConfig || {};
+  return card('Reportes y análisis',
+    selectCfg('Período predeterminado', 'cfg-report-period', x.periodoDefault || '30d', [['today','Hoy'],['7d','Últimos 7 días'],['30d','Últimos 30 días'],['month','Mes actual'],['year','Año actual']]) +
+    check('Incluir costos en reportes autorizados', 'cfg-report-cost', x.incluirCostos !== false) +
+    check('Mostrar margen de ganancia', 'cfg-report-margin', x.incluirMargen !== false) +
+    check('Permitir exportación CSV', 'cfg-report-csv', x.permitirCSV !== false) +
+    check('Permitir impresión de reportes', 'cfg-report-print', x.permitirImpresion !== false) +
+    cfgSectionNote('La visibilidad de costos y márgenes debe respetar permisos por rol en cada reporte. Estas opciones se guardan como preferencias centrales.')
   );
 }
 
@@ -457,7 +572,7 @@ window.limpiarCacheAgromax = async function (reload) {
 };
 
 function leerFormConfig() {
-  var prev = window.AGROMAX_CONFIG || defaultConfig();
+  var prev = AGROMAX_CONFIG_DRAFT || window.AGROMAX_CONFIG || defaultConfig();
   var rolesUI = prev.rolesUI || defaultConfig().rolesUI;
   Object.keys(rolesUI).forEach(function (r) {
     var den = document.getElementById('role-den-' + r);
@@ -538,6 +653,54 @@ function leerFormConfig() {
     mercados: markets,
     pais: val('cfg-pais',prev.pais||'Guatemala'), idioma: val('cfg-idioma',prev.idioma||'es'), formatoFecha: val('cfg-fecha',prev.formatoFecha||'DD/MM/YYYY'), separadorDecimal: val('cfg-sep-dec',prev.separadorDecimal||'.'), separadorMiles: val('cfg-sep-miles',prev.separadorMiles||','),
     impuestoNombre: val('cfg-tax-name',prev.impuestoNombre||'IVA'), impuestoPorcentaje: parseFloat(val('cfg-tax-rate',prev.impuestoPorcentaje!=null?prev.impuestoPorcentaje:12)), impuestoIncluido: chk('cfg-tax-included',prev.impuestoIncluido!==false), permitirDescuentos: chk('cfg-discounts',prev.permitirDescuentos!==false), descuentoMaximo: parseFloat(val('cfg-discount-max',prev.descuentoMaximo!=null?prev.descuentoMaximo:10)), permitirCredito: chk('cfg-credit',prev.permitirCredito!==false), compraMinima: parseFloat(val('cfg-min-order',prev.compraMinima!=null?prev.compraMinima:0)), metodosPago: ['Efectivo','Tarjeta','Transferencia','Credito'].filter(function(m,i){var e=document.getElementById('cfg-pay-'+i);return e?e.checked:(Array.isArray(prev.metodosPago)?prev.metodosPago.indexOf(m)>=0:true)}),
+
+    inventarioConfig: {
+      permitirStockNegativo: chk('cfg-inv-negative', (prev.inventarioConfig || {}).permitirStockNegativo === true),
+      reservarStockPedido: chk('cfg-inv-reserve', (prev.inventarioConfig || {}).reservarStockPedido !== false),
+      alertarStockBajo: chk('cfg-inv-low', (prev.inventarioConfig || {}).alertarStockBajo !== false),
+      exigirCodigoProducto: chk('cfg-inv-sku', (prev.inventarioConfig || {}).exigirCodigoProducto === true),
+      permitirProductosInactivos: chk('cfg-inv-inactive', (prev.inventarioConfig || {}).permitirProductosInactivos !== false),
+      diasAlertaVencimiento: parseInt(val('cfg-inv-expiry', (prev.inventarioConfig || {}).diasAlertaVencimiento || prev.diasAlertaVence || 30), 10)
+    },
+    comprasConfig: {
+      exigirProveedor: chk('cfg-buy-supplier', (prev.comprasConfig || {}).exigirProveedor !== false),
+      requerirAprobacion: chk('cfg-buy-approve', (prev.comprasConfig || {}).requerirAprobacion === true),
+      actualizarCostoPromedio: chk('cfg-buy-average', (prev.comprasConfig || {}).actualizarCostoPromedio !== false),
+      permitirCompraCredito: chk('cfg-buy-credit', (prev.comprasConfig || {}).permitirCompraCredito !== false),
+      validarRecepcionCompleta: chk('cfg-buy-receive', (prev.comprasConfig || {}).validarRecepcionCompleta === true)
+    },
+    clientesConfig: {
+      requerirTelefono: chk('cfg-customer-phone', (prev.clientesConfig || {}).requerirTelefono === true),
+      bloquearDuplicados: chk('cfg-customer-duplicates', (prev.clientesConfig || {}).bloquearDuplicados === true),
+      permitirCredito: chk('cfg-customer-credit', (prev.clientesConfig || {}).permitirCredito !== false),
+      pedirNIT: chk('cfg-customer-taxid', (prev.clientesConfig || {}).pedirNIT === true),
+      limiteCreditoDefault: parseFloat(val('cfg-customer-limit', (prev.clientesConfig || {}).limiteCreditoDefault || 0)),
+      diasCreditoDefault: parseInt(val('cfg-customer-days', (prev.clientesConfig || {}).diasCreditoDefault || 30), 10)
+    },
+    enviosConfig: {
+      habilitado: chk('cfg-ship-enabled', (prev.enviosConfig || {}).habilitado !== false),
+      permitirRetiro: chk('cfg-ship-pickup', (prev.enviosConfig || {}).permitirRetiro !== false),
+      confirmarAntesDespachar: chk('cfg-ship-confirm', (prev.enviosConfig || {}).confirmarAntesDespachar !== false),
+      costoBase: parseFloat(val('cfg-ship-cost', (prev.enviosConfig || {}).costoBase || 0)),
+      envioGratisDesde: parseFloat(val('cfg-ship-free', (prev.enviosConfig || {}).envioGratisDesde || 0)),
+      diasEntregaEstimados: parseInt(val('cfg-ship-days', (prev.enviosConfig || {}).diasEntregaEstimados || 2), 10)
+    },
+    notificacionesConfig: {
+      pedidoNuevo: chk('cfg-not-order', (prev.notificacionesConfig || {}).pedidoNuevo !== false),
+      ventaAnulada: chk('cfg-not-cancel', (prev.notificacionesConfig || {}).ventaAnulada !== false),
+      stockBajo: chk('cfg-not-stock', (prev.notificacionesConfig || {}).stockBajo !== false),
+      compraRecibida: chk('cfg-not-purchase', (prev.notificacionesConfig || {}).compraRecibida === true),
+      canalPanel: chk('cfg-not-panel', (prev.notificacionesConfig || {}).canalPanel !== false),
+      canalEmail: chk('cfg-not-email', (prev.notificacionesConfig || {}).canalEmail === true),
+      canalWhatsApp: chk('cfg-not-whatsapp', (prev.notificacionesConfig || {}).canalWhatsApp === true)
+    },
+    reportesConfig: {
+      periodoDefault: val('cfg-report-period', (prev.reportesConfig || {}).periodoDefault || '30d'),
+      incluirCostos: chk('cfg-report-cost', (prev.reportesConfig || {}).incluirCostos !== false),
+      incluirMargen: chk('cfg-report-margin', (prev.reportesConfig || {}).incluirMargen !== false),
+      permitirCSV: chk('cfg-report-csv', (prev.reportesConfig || {}).permitirCSV !== false),
+      permitirImpresion: chk('cfg-report-print', (prev.reportesConfig || {}).permitirImpresion !== false)
+    },
     rolesUI: rolesUI,
     actualizado: new Date(),
     actualizadoPor: (window.usuarioActual && window.usuarioActual.nombre) || ''
@@ -548,6 +711,21 @@ window.guardarTodaConfig = async function () {
   AGROMAX_CONFIG_DRAFT = leerFormConfig(); var data = AGROMAX_CONFIG_DRAFT;
   if (!Number.isFinite(data.impuestoPorcentaje)||data.impuestoPorcentaje<0||data.impuestoPorcentaje>100||!Number.isFinite(data.descuentoMaximo)||data.descuentoMaximo<0||data.descuentoMaximo>100||!Number.isFinite(data.compraMinima)||data.compraMinima<0){alert('Revisa los porcentajes (0–100) y la compra mínima.');return;}
   if(!data.metodosPago.length){alert('Selecciona al menos un método de pago.');return;}
+  var numericPaths = [
+    ['inventarioConfig.diasAlertaVencimiento', data.inventarioConfig.diasAlertaVencimiento, 0, 3650],
+    ['clientesConfig.limiteCreditoDefault', data.clientesConfig.limiteCreditoDefault, 0, 100000000],
+    ['clientesConfig.diasCreditoDefault', data.clientesConfig.diasCreditoDefault, 0, 3650],
+    ['enviosConfig.costoBase', data.enviosConfig.costoBase, 0, 100000000],
+    ['enviosConfig.envioGratisDesde', data.enviosConfig.envioGratisDesde, 0, 100000000],
+    ['enviosConfig.diasEntregaEstimados', data.enviosConfig.diasEntregaEstimados, 0, 365]
+  ];
+  for (var vi = 0; vi < numericPaths.length; vi++) {
+    var item = numericPaths[vi];
+    if (!Number.isFinite(item[1]) || item[1] < item[2] || item[1] > item[3]) {
+      alert('Valor inválido en ' + item[0] + '. Revisa los campos numéricos.');
+      return;
+    }
+  }
   var marketKeys = ['GT','US'];
   for (var mi=0; mi<marketKeys.length; mi++) { var market=data.mercados && data.mercados[marketKeys[mi]]; if (market && market.activo && (!market.metodosPago || !market.metodosPago.length)) { alert('Selecciona al menos un método de pago para ' + market.pais + '.'); return; } if (market && market.impuesto && (!Number.isFinite(market.impuesto.porcentaje) || market.impuesto.porcentaje < 0 || market.impuesto.porcentaje > 100)) { alert('Revisa la tasa de impuesto de ' + market.pais + '.'); return; } }
   try {
