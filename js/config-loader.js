@@ -45,6 +45,7 @@ window.getAgroConfig = function () {
     moneda: market.moneda,
     pais: market.pais,
     idioma: market.idioma,
+    locale: market.locale,
     formatoFecha: market.formatoFecha,
     zonaHoraria: market.zonaHoraria,
     metodosPago: market.metodosPago,
