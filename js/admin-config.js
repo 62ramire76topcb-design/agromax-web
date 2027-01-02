@@ -35,6 +35,11 @@ function defaultConfig() {
     moneda: 'Q',
     decimales: 2,
     pais: 'Guatemala', idioma: 'es', formatoFecha: 'DD/MM/YYYY', separadorDecimal: '.', separadorMiles: ',',
+    mercadoActivo: 'GT', mercadoEditar: 'GT',
+    mercados: {
+      GT: { activo: true, pais: 'Guatemala', moneda: 'Q', monedaCodigo: 'GTQ', idioma: 'es', locale: 'es-GT', formatoFecha: 'DD/MM/YYYY', zonaHoraria: 'America/Guatemala', impuesto: { nombre: 'IVA', porcentaje: 12, incluido: true, modelo: 'vat' }, metodosPago: ['Efectivo', 'Tarjeta', 'Transferencia', 'Credito'] },
+      US: { activo: false, pais: 'Estados Unidos', moneda: '$', monedaCodigo: 'USD', idioma: 'en', locale: 'en-US', formatoFecha: 'MM/DD/YYYY', zonaHoraria: 'America/New_York', impuesto: { nombre: 'Sales tax', porcentaje: 0, incluido: false, modelo: 'sales_tax_local' }, metodosPago: ['Cash', 'Card', 'Bank transfer', 'Credit'] }
+    },
     impuestoNombre: 'IVA', impuestoPorcentaje: 12, impuestoIncluido: true,
     permitirDescuentos: true, descuentoMaximo: 10, permitirCredito: true, compraMinima: 0,
     metodosPago: ['Efectivo', 'Tarjeta', 'Transferencia', 'Credito'],
@@ -49,6 +54,30 @@ function defaultConfig() {
     temaAdmin: 'claro',
     mostrarReloj: true,
     mostrarBadgePedidos: true,
+    inventarioConfig: {
+      permitirStockNegativo: false, reservarStockPedido: true, alertarStockBajo: true,
+      exigirCodigoProducto: false, permitirProductosInactivos: true, diasAlertaVencimiento: 30
+    },
+    comprasConfig: {
+      exigirProveedor: true, requerirAprobacion: false, actualizarCostoPromedio: true,
+      permitirCompraCredito: true, validarRecepcionCompleta: false
+    },
+    clientesConfig: {
+      requerirTelefono: false, bloquearDuplicados: false, permitirCredito: true,
+      limiteCreditoDefault: 0, diasCreditoDefault: 30, pedirNIT: false
+    },
+    enviosConfig: {
+      habilitado: true, permitirRetiro: true, costoBase: 0, envioGratisDesde: 0,
+      diasEntregaEstimados: 2, confirmarAntesDespachar: true
+    },
+    notificacionesConfig: {
+      pedidoNuevo: true, ventaAnulada: true, stockBajo: true, compraRecibida: false,
+      canalPanel: true, canalEmail: false, canalWhatsApp: false
+    },
+    reportesConfig: {
+      periodoDefault: '30d', incluirCostos: true, incluirMargen: true,
+      permitirCSV: true, permitirImpresion: true
+    },
     rolesUI: {
       admin: { densidad: 'normal', mostrarKPIs: true },
       supervisor: { densidad: 'normal', mostrarKPIs: true },
@@ -110,9 +139,23 @@ window.mostrarConfiguracion = async function () {
 
   var c = document.getElementById('main-content');
   c.innerHTML =
-    '<div class="mb-4">' +
-    '<h1 class="text-2xl md:text-3xl font-bold text-slate-900">Configuración</h1>' +
-    '<p class="text-sm text-slate-500">Empresa, tickets, caja, catálogo y preferencias visuales</p></div>' +
+    '<style>' +
+    '#main-content .cfg-hero{background:linear-gradient(135deg,#fff 0%,#f0fdf4 100%);border:1px solid #dcfce7;border-radius:24px;padding:22px 24px;box-shadow:0 12px 30px rgba(15,23,42,.045)}' +
+    '#main-content #cfg-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;margin:16px 0 20px}' +
+    '#main-content .cfgtab{transition:all .18s ease;min-height:38px;letter-spacing:.01em}' +
+    '#main-content .cfgtab:hover{transform:translateY(-1px);border-color:#86efac;background:#f0fdf4;color:#166534}' +
+    '#main-content #cfg-body{max-width:100%;width:100%}' +
+    '#main-content #cfg-body>div{border-radius:22px;border-color:#e2e8f0;box-shadow:0 10px 28px rgba(15,23,42,.055);padding:22px}' +
+    '#main-content #cfg-body input:not([type=color]):not([type=checkbox]),#main-content #cfg-body textarea,#main-content #cfg-body select{border-radius:12px;min-height:43px}' +
+    '#main-content #cfg-body input:focus,#main-content #cfg-body textarea:focus,#main-content #cfg-body select:focus{outline:2px solid rgba(34,197,94,.18);border-color:#16a34a}' +
+    '@media(max-width:640px){#main-content .cfg-hero{padding:18px}#main-content #cfg-tabs{padding:9px;gap:6px}#main-content .cfgtab{font-size:11px;padding:8px 10px}}' +
+    '</style>' +
+    '<section class="cfg-hero mb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">' +
+    '<div><div class="flex items-center gap-2 mb-2"><span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-green-100 text-green-700"><i class="fas fa-sliders-h"></i></span><span class="text-[11px] font-bold uppercase tracking-[.16em] text-green-700">Centro de control AGROMAX</span></div>' +
+    '<h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Configuración</h1>' +
+    '<p class="text-sm text-slate-500 mt-1">Administra empresa, operaciones, mercados, logística y reportes desde un solo lugar.</p></div>' +
+    '<a href="https://agromax-web-git-configura-916426-62ramire76topcb-1749s-projects.vercel.app/admin.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 shadow-sm hover:bg-amber-100 hover:border-amber-300 transition"><i class="fas fa-flask"></i><span>Versión de prueba</span><i class="fas fa-arrow-up-right-from-square text-xs"></i></a>' +
+    '</section>' +
     '<div class="flex flex-wrap gap-1.5 mb-4" id="cfg-tabs">' +
     tabCfg('empresa', 'Empresa') +
     tabCfg('visual', 'Visual') +
@@ -120,11 +163,14 @@ window.mostrarConfiguracion = async function () {
     tabCfg('caja', 'Caja') +
     tabCfg('catalogo', 'Catálogo') +
     tabCfg('alertas', 'Alertas') +
-    tabCfg('regional', 'Regional') + tabCfg('impuestos', 'Impuestos') + tabCfg('comercial', 'Reglas comerciales') +
+    tabCfg('inventario', 'Inventario') + tabCfg('compras', 'Compras') +
+    tabCfg('clientes', 'Clientes') + tabCfg('envios', 'Envíos') +
+    tabCfg('notificaciones', 'Notificaciones') + tabCfg('reportes', 'Reportes') +
+    tabCfg('regional', 'Regional') + tabCfg('mercados', 'Mercados GT / US') + tabCfg('impuestos', 'Impuestos') + tabCfg('comercial', 'Reglas comerciales') +
     tabCfg('roles', 'Por rol') +
     tabCfg('sistema', 'Sistema') +
     '</div>' +
-    '<div id="cfg-body" class="max-w-2xl"></div>' +
+    '<div id="cfg-body" class="max-w-5xl"></div>' +
     '<div class="mt-4 flex flex-wrap gap-2">' +
     '<button type="button" onclick="guardarTodaConfig()" class="bg-green-600 text-white px-5 py-3 rounded-2xl font-bold text-sm shadow-sm hover:bg-green-700">' +
     '<i class="fas fa-save mr-1"></i> Guardar todo</button>' +
@@ -138,11 +184,11 @@ window.mostrarConfiguracion = async function () {
 
 function tabCfg(id, label) {
   return '<button type="button" data-cfgtab="' + id + '" onclick="cfgTab(\'' + id + '\')" ' +
-    'class="cfgtab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-white text-slate-600 border-slate-200">' + label + '</button>';
+    'class="cfgtab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-600 shadow-sm">' + label + '</button>';
 }
 
-window.cfgTab = function (id) {
-  if (AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_TAB) AGROMAX_CONFIG_DRAFT = leerFormConfig();
+window.cfgTab = function (id, skipRead) {
+  if (!skipRead && AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_TAB) AGROMAX_CONFIG_DRAFT = leerFormConfig();
   AGROMAX_CONFIG_TAB = id;
   document.querySelectorAll('.cfgtab').forEach(function (b) {
     var on = b.getAttribute('data-cfgtab') === id;
@@ -157,7 +203,14 @@ window.cfgTab = function (id) {
   else if (id === 'caja') body.innerHTML = formCaja(cfg);
   else if (id === 'catalogo') body.innerHTML = formCatalogo(cfg);
   else if (id === 'alertas') body.innerHTML = formAlertas(cfg);
+  else if (id === 'inventario') body.innerHTML = formInventario(cfg);
+  else if (id === 'compras') body.innerHTML = formCompras(cfg);
+  else if (id === 'clientes') body.innerHTML = formClientes(cfg);
+  else if (id === 'envios') body.innerHTML = formEnvios(cfg);
+  else if (id === 'notificaciones') body.innerHTML = formNotificaciones(cfg);
+  else if (id === 'reportes') body.innerHTML = formReportes(cfg);
   else if (id === 'regional') body.innerHTML = formRegional(cfg);
+  else if (id === 'mercados') body.innerHTML = formMercados(cfg);
   else if (id === 'impuestos') body.innerHTML = formImpuestos(cfg);
   else if (id === 'comercial') body.innerHTML = formComercial(cfg);
   else if (id === 'roles') body.innerHTML = formRolesUI(cfg);
@@ -281,12 +334,150 @@ function formAlertas(cfg) {
   );
 }
 
-function formRegional(c){return card('Configuración regional',
-'<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="text-[11px] uppercase text-slate-400 font-semibold">País / mercado</label><select id="cfg-pais" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option'+(c.pais==='Guatemala'?' selected':'')+'>Guatemala</option><option'+(c.pais==='Estados Unidos'?' selected':'')+'>Estados Unidos</option><option'+(c.pais==='Otro'?' selected':'')+'>Otro</option></select></div><div><label class="text-[11px] uppercase text-slate-400 font-semibold">Idioma</label><select id="cfg-idioma" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="es"'+(c.idioma!=='en'?' selected':'')+'>Español</option><option value="en"'+(c.idioma==='en'?' selected':'')+'>English</option></select></div></div>'+
-'<div class="mt-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Formato de fecha</label><select id="cfg-fecha" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="DD/MM/YYYY"'+(c.formatoFecha!=='MM/DD/YYYY'?' selected':'')+'>DD/MM/YYYY</option><option value="MM/DD/YYYY"'+(c.formatoFecha==='MM/DD/YYYY'?' selected':'')+'>MM/DD/YYYY</option></select></div>'+
-field('Separador decimal','cfg-sep-dec',c.separadorDecimal||'.')+field('Separador de miles','cfg-sep-miles',c.separadorMiles||',')+field('Zona horaria IANA','cfg-tz',c.zonaHoraria||'America/Guatemala')+
-'<p class="text-xs text-slate-500">Preferencias guardadas; los módulos deben leerlas para aplicarlas a reportes y ventas.</p>')}
-function formImpuestos(c){return card('Impuestos y precios',field('Nombre del impuesto','cfg-tax-name',c.impuestoNombre||'IVA')+field('Porcentaje (%)','cfg-tax-rate',c.impuestoPorcentaje!=null?c.impuestoPorcentaje:12,'number')+check('Los precios publicados ya incluyen el impuesto','cfg-tax-included',c.impuestoIncluido!==false)+'<p class="text-xs text-slate-500">Configurable por mercado. No altera automáticamente los cálculos del POS ni del catálogo.</p>')}
+
+function selectCfg(label, id, value, options) {
+  return '<div class="mb-3"><label class="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">' + label + '</label>' +
+    '<select id="' + id + '" class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm bg-white">' +
+    options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(value) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
+    '</select></div>';
+}
+function cfgSectionNote(text) {
+  return '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-xl p-3 mt-2">' + text + '</p>';
+}
+function formInventario(c) {
+  var x = c.inventarioConfig || {};
+  return card('Control de inventario',
+    check('Alertar cuando un producto alcance el stock mínimo', 'cfg-inv-low', x.alertarStockBajo !== false) +
+    check('Reservar existencias cuando un pedido queda pendiente', 'cfg-inv-reserve', x.reservarStockPedido !== false) +
+    check('Permitir inventario negativo', 'cfg-inv-negative', x.permitirStockNegativo === true) +
+    check('Exigir código o SKU al crear productos', 'cfg-inv-sku', x.exigirCodigoProducto === true) +
+    check('Permitir productos inactivos en consultas administrativas', 'cfg-inv-inactive', x.permitirProductosInactivos !== false) +
+    field('Días de anticipación para vencimiento', 'cfg-inv-expiry', x.diasAlertaVencimiento != null ? x.diasAlertaVencimiento : (c.diasAlertaVence || 30), 'number') +
+    cfgSectionNote('Preferencias guardadas en la configuración central. Las reglas de reserva y bloqueo deben conectarse al flujo de inventario antes de aplicarse a las operaciones.')
+  );
+}
+function formCompras(c) {
+  var x = c.comprasConfig || {};
+  return card('Compras y proveedores',
+    check('Exigir proveedor en cada compra', 'cfg-buy-supplier', x.exigirProveedor !== false) +
+    check('Solicitar aprobación antes de confirmar una compra', 'cfg-buy-approve', x.requerirAprobacion === true) +
+    check('Actualizar costo promedio al recibir mercancía', 'cfg-buy-average', x.actualizarCostoPromedio !== false) +
+    check('Permitir registrar compras a crédito', 'cfg-buy-credit', x.permitirCompraCredito !== false) +
+    check('Validar recepción completa antes de cerrar la compra', 'cfg-buy-receive', x.validarRecepcionCompleta === true) +
+    cfgSectionNote('La aprobación y el costo promedio requieren conexión con el módulo de compras y recepción. Guardar estas preferencias no cambia por sí solo el proceso actual.')
+  );
+}
+function formClientes(c) {
+  var x = c.clientesConfig || {};
+  return card('Clientes y crédito',
+    check('Solicitar teléfono al registrar un cliente', 'cfg-customer-phone', x.requerirTelefono === true) +
+    check('Bloquear clientes duplicados por teléfono o identificación', 'cfg-customer-duplicates', x.bloquearDuplicados === true) +
+    check('Permitir crédito a clientes', 'cfg-customer-credit', x.permitirCredito !== false) +
+    check('Solicitar NIT / identificación fiscal', 'cfg-customer-taxid', x.pedirNIT === true) +
+    field('Límite de crédito predeterminado', 'cfg-customer-limit', x.limiteCreditoDefault != null ? x.limiteCreditoDefault : 0, 'number') +
+    field('Días de crédito predeterminados', 'cfg-customer-days', x.diasCreditoDefault != null ? x.diasCreditoDefault : 30, 'number') +
+    cfgSectionNote('El límite y los días son valores predeterminados de configuración. Deben validarse en ventas y cuentas por cobrar para imponerlos.')
+  );
+}
+function formEnvios(c) {
+  var x = c.enviosConfig || {};
+  return card('Envíos y entregas',
+    check('Habilitar entregas a domicilio', 'cfg-ship-enabled', x.habilitado !== false) +
+    check('Permitir retiro en tienda', 'cfg-ship-pickup', x.permitirRetiro !== false) +
+    check('Exigir confirmación antes de despachar', 'cfg-ship-confirm', x.confirmarAntesDespachar !== false) +
+    field('Costo base de envío', 'cfg-ship-cost', x.costoBase != null ? x.costoBase : 0, 'number') +
+    field('Monto para envío gratis', 'cfg-ship-free', x.envioGratisDesde != null ? x.envioGratisDesde : 0, 'number') +
+    field('Días estimados de entrega', 'cfg-ship-days', x.diasEntregaEstimados != null ? x.diasEntregaEstimados : 2, 'number') +
+    cfgSectionNote('Los importes se interpretan en la moneda del mercado activo. El cálculo y las reglas de despacho requieren integración con pedidos y entregas.')
+  );
+}
+function formNotificaciones(c) {
+  var x = c.notificacionesConfig || {};
+  return card('Notificaciones operativas',
+    check('Avisar en el panel cuando ingrese un pedido', 'cfg-not-order', x.pedidoNuevo !== false) +
+    check('Avisar cuando se anule una venta', 'cfg-not-cancel', x.ventaAnulada !== false) +
+    check('Avisar por stock bajo', 'cfg-not-stock', x.stockBajo !== false) +
+    check('Avisar cuando se reciba una compra', 'cfg-not-purchase', x.compraRecibida === true) +
+    check('Canal de notificaciones dentro del panel', 'cfg-not-panel', x.canalPanel !== false) +
+    check('Canal de correo electrónico', 'cfg-not-email', x.canalEmail === true) +
+    check('Canal de WhatsApp', 'cfg-not-whatsapp', x.canalWhatsApp === true) +
+    cfgSectionNote('Los canales Email y WhatsApp son preferencias; no se enviarán mensajes hasta configurar y conectar sus servicios de notificación.')
+  );
+}
+function formReportes(c) {
+  var x = c.reportesConfig || {};
+  return card('Reportes y análisis',
+    selectCfg('Período predeterminado', 'cfg-report-period', x.periodoDefault || '30d', [['today','Hoy'],['7d','Últimos 7 días'],['30d','Últimos 30 días'],['month','Mes actual'],['year','Año actual']]) +
+    check('Incluir costos en reportes autorizados', 'cfg-report-cost', x.incluirCostos !== false) +
+    check('Mostrar margen de ganancia', 'cfg-report-margin', x.incluirMargen !== false) +
+    check('Permitir exportación CSV', 'cfg-report-csv', x.permitirCSV !== false) +
+    check('Permitir impresión de reportes', 'cfg-report-print', x.permitirImpresion !== false) +
+    cfgSectionNote('La visibilidad de costos y márgenes debe respetar permisos por rol en cada reporte. Estas opciones se guardan como preferencias centrales.')
+  );
+}
+
+function formRegional(c) {
+  return card('Preferencias generales de región',
+    '<p class="text-sm text-slate-600 mb-3">El idioma y formato general se toman del mercado activo. La moneda e impuestos independientes se administran en Mercados GT / US.</p>' +
+    '<div class="rounded-2xl border border-green-100 bg-green-50 p-4 text-sm text-green-900"><b>Mercado activo:</b> ' + esc((c.mercadoActivo || 'GT') === 'US' ? 'Estados Unidos (USD)' : 'Guatemala (GTQ)') + '</div>' +
+    field('Separador decimal', 'cfg-sep-dec', c.separadorDecimal || '.') +
+    field('Separador de miles', 'cfg-sep-miles', c.separadorMiles || ',') +
+    '<p class="text-xs text-slate-500">Estas preferencias se conservan por compatibilidad con reportes existentes.</p>'
+  );
+}
+function formMercados(c) {
+  var markets = c.mercados || {};
+  var active = c.mercadoEditar || c.mercadoActivo || 'GT';
+  var m = markets[active] || {};
+  var tax = m.impuesto || {};
+  var defaults = active === 'US'
+    ? { pais:'Estados Unidos', moneda:'$', monedaCodigo:'USD', idioma:'en', locale:'en-US', formatoFecha:'MM/DD/YYYY', zonaHoraria:'America/New_York', taxName:'Sales tax', taxRate:0, methods:['Cash','Card','Bank transfer','Credit'] }
+    : { pais:'Guatemala', moneda:'Q', monedaCodigo:'GTQ', idioma:'es', locale:'es-GT', formatoFecha:'DD/MM/YYYY', zonaHoraria:'America/Guatemala', taxName:'IVA', taxRate:12, methods:['Efectivo','Tarjeta','Transferencia','Credito'] };
+  var methods = Array.isArray(m.metodosPago) ? m.metodosPago : defaults.methods;
+  return card('Mercados independientes — Guatemala y Estados Unidos',
+    '<p class="text-sm text-slate-600 mb-4">Configura moneda, idioma, zona horaria, impuestos y métodos de pago por mercado. Guatemala queda como mercado principal por defecto.</p>' +
+    '<div class="mb-4"><label class="text-[11px] uppercase text-slate-400 font-semibold">Mercado operativo activo</label><select id="cfg-market-runtime" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + ((c.mercadoActivo || 'GT') === 'GT' ? ' selected' : '') + '>Guatemala · principal</option><option value="US"' + ((c.mercadoActivo || 'GT') === 'US' ? ' selected' : '') + '>Estados Unidos · secundario</option></select><p class="text-xs text-slate-500 mt-1">Esto selecciona qué mercado usan POS, catálogo y tickets. Estados Unidos permanece deshabilitado hasta configurar sus precios.</p></div>' +
+    '<div class="mb-4"><label class="text-[11px] uppercase text-slate-400 font-semibold">Editar mercado</label><select id="cfg-market-edit" onchange="cfgCambiarMercado(this.value)" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + (active === 'GT' ? ' selected' : '') + '>Guatemala · principal</option><option value="US"' + (active === 'US' ? ' selected' : '') + '>Estados Unidos · secundario</option></select></div>' +
+    check('Mercado habilitado', 'cfg-market-enabled', m.activo != null ? m.activo !== false : active !== 'US') +
+    field('País', 'cfg-market-country', m.pais || defaults.pais) +
+    '<div class="grid grid-cols-2 gap-3">' + field('Moneda (símbolo)', 'cfg-market-symbol', m.moneda || defaults.moneda) + field('Código ISO', 'cfg-market-code', m.monedaCodigo || defaults.monedaCodigo) + '</div>' +
+    '<div class="grid grid-cols-2 gap-3">' + field('Idioma', 'cfg-market-language', m.idioma || defaults.idioma) + field('Locale', 'cfg-market-locale', m.locale || defaults.locale) + '</div>' +
+    '<div class="grid grid-cols-2 gap-3">' + field('Formato de fecha', 'cfg-market-date', m.formatoFecha || defaults.formatoFecha) + field('Zona horaria IANA', 'cfg-market-timezone', m.zonaHoraria || defaults.zonaHoraria) + '</div>' +
+    '<div class="border-t border-slate-100 pt-4 mt-2"><h3 class="font-bold text-slate-800 mb-2">Impuestos del mercado</h3>' +
+    field('Nombre del impuesto', 'cfg-market-tax-name', tax.nombre || defaults.taxName) +
+    field('Tasa (%)', 'cfg-market-tax-rate', tax.porcentaje != null ? tax.porcentaje : defaults.taxRate, 'number') +
+    check('Precio incluye impuesto', 'cfg-market-tax-included', tax.incluido != null ? tax.incluido === true : active === 'GT') +
+    '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">Estados Unidos: el Sales Tax depende del estado, condado y ciudad. La tasa 0% es solo un valor inicial; no representa una tasa fiscal universal ni calcula impuestos locales.</p></div>' +
+    '<div class="border-t border-slate-100 pt-4 mt-3"><h3 class="font-bold text-slate-800 mb-2">Métodos de pago permitidos</h3>' +
+    defaults.methods.map(function(x,i){return check(x,'cfg-market-pay-'+i,methods.indexOf(x)>=0)}).join('') + '</div>' +
+    '<p class="text-xs text-slate-500 mt-3">La separación de precios por producto, impuestos locales de EE. UU. y reportes por mercado requiere integrar esos módulos antes de usar el mercado estadounidense para transacciones reales.</p>'
+  );
+}
+window.cfgCambiarMercado = function (id) {
+  if (id !== 'GT' && id !== 'US') return;
+  var selector = document.getElementById('cfg-market-edit');
+  var previous = (AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_DRAFT.mercadoEditar) || 'GT';
+  if (selector) selector.value = previous;
+  var draft = leerFormConfig();
+  if (selector) selector.value = id;
+  draft.mercadoEditar = id;
+  AGROMAX_CONFIG_DRAFT = draft;
+  cfgTab('mercados', true);
+};
+
+function formImpuestos(c) {
+  var id = c.mercadoEditar || c.mercadoActivo || 'GT';
+  var m = (c.mercados || {})[id] || {};
+  var tax = m.impuesto || {};
+  var us = id === 'US';
+  return card('Impuestos del mercado activo',
+    '<div class="mb-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Mercado</label><select id="cfg-market-active" onchange="cfgCambiarMercado(this.value)" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + (!us ? ' selected' : '') + '>Guatemala · IVA</option><option value="US"' + (us ? ' selected' : '') + '>Estados Unidos · Sales tax</option></select></div>' +
+    field('Nombre del impuesto', 'cfg-market-tax-name', tax.nombre || (us ? 'Sales tax' : 'IVA')) +
+    field('Porcentaje (%)', 'cfg-market-tax-rate', tax.porcentaje != null ? tax.porcentaje : (us ? 0 : 12), 'number') +
+    check('Los precios publicados incluyen el impuesto', 'cfg-market-tax-included', tax.incluido != null ? tax.incluido === true : !us) +
+    '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">En Estados Unidos la tasa varía por jurisdicción. Esta configuración no sustituye un motor fiscal ni calcula automáticamente impuestos estatales/locales.</p>'
+  );
+}
 function formComercial(c){var m=['Efectivo','Tarjeta','Transferencia','Credito'],a=Array.isArray(c.metodosPago)?c.metodosPago:m;return card('Reglas comerciales',check('Permitir descuentos','cfg-discounts',c.permitirDescuentos!==false)+field('Descuento máximo (%)','cfg-discount-max',c.descuentoMaximo!=null?c.descuentoMaximo:10,'number')+check('Permitir ventas al crédito','cfg-credit',c.permitirCredito!==false)+field('Compra mínima','cfg-min-order',c.compraMinima!=null?c.compraMinima:0,'number')+'<div class="mt-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Métodos de pago</label>'+m.map(function(x,i){return check(x,'cfg-pay-'+i,a.indexOf(x)>=0)}).join('')+'</div><p class="text-xs text-slate-500">Son preferencias guardadas; POS y catálogo deben validarlas para imponerlas.</p>')}
 function formRolesUI(cfg) {
   var roles = cfg.rolesUI || defaultConfig().rolesUI;
@@ -395,7 +586,7 @@ window.limpiarCacheAgromax = async function (reload) {
 };
 
 function leerFormConfig() {
-  var prev = window.AGROMAX_CONFIG || defaultConfig();
+  var prev = AGROMAX_CONFIG_DRAFT || window.AGROMAX_CONFIG || defaultConfig();
   var rolesUI = prev.rolesUI || defaultConfig().rolesUI;
   Object.keys(rolesUI).forEach(function (r) {
     var den = document.getElementById('role-den-' + r);
@@ -412,6 +603,34 @@ function leerFormConfig() {
   function chk(id, fallback) {
     var el = document.getElementById(id);
     return el ? el.checked : fallback;
+  }
+
+  var markets = JSON.parse(JSON.stringify(prev.mercados || defaultConfig().mercados));
+  var marketId = val('cfg-market-edit', prev.mercadoEditar || 'GT');
+  if (document.getElementById('cfg-market-edit')) {
+    var oldMarket = markets[marketId] || {};
+    var isUS = marketId === 'US';
+    var marketMethods = isUS ? ['Cash','Card','Bank transfer','Credit'] : ['Efectivo','Tarjeta','Transferencia','Credito'];
+    markets[marketId] = Object.assign({}, oldMarket, {
+      activo: chk('cfg-market-enabled', oldMarket.activo !== false),
+      pais: val('cfg-market-country', oldMarket.pais || (isUS ? 'Estados Unidos' : 'Guatemala')),
+      moneda: val('cfg-market-symbol', oldMarket.moneda || (isUS ? '$' : 'Q')),
+      monedaCodigo: val('cfg-market-code', oldMarket.monedaCodigo || (isUS ? 'USD' : 'GTQ')),
+      idioma: val('cfg-market-language', oldMarket.idioma || (isUS ? 'en' : 'es')),
+      locale: val('cfg-market-locale', oldMarket.locale || (isUS ? 'en-US' : 'es-GT')),
+      formatoFecha: val('cfg-market-date', oldMarket.formatoFecha || (isUS ? 'MM/DD/YYYY' : 'DD/MM/YYYY')),
+      zonaHoraria: val('cfg-market-timezone', oldMarket.zonaHoraria || (isUS ? 'America/New_York' : 'America/Guatemala')),
+      impuesto: {
+        nombre: val('cfg-market-tax-name', (oldMarket.impuesto || {}).nombre || (isUS ? 'Sales tax' : 'IVA')),
+        porcentaje: parseFloat(val('cfg-market-tax-rate', (oldMarket.impuesto || {}).porcentaje != null ? (oldMarket.impuesto || {}).porcentaje : (isUS ? 0 : 12))),
+        incluido: chk('cfg-market-tax-included', (oldMarket.impuesto || {}).incluido === true),
+        modelo: isUS ? 'sales_tax_local' : 'vat'
+      },
+      metodosPago: marketMethods.filter(function (method, i) {
+        var el = document.getElementById('cfg-market-pay-' + i);
+        return el ? el.checked : (Array.isArray(oldMarket.metodosPago) ? oldMarket.metodosPago.indexOf(method) >= 0 : true);
+      })
+    });
   }
 
   return Object.assign({}, prev, {
@@ -443,8 +662,59 @@ function leerFormConfig() {
     stockMinimoGlobal: parseFloat(val('cfg-stock-min', prev.stockMinimoGlobal)) || 5,
     diasAlertaVence: parseInt(val('cfg-dias-vence', prev.diasAlertaVence), 10) || 30,
     zonaHoraria: val('cfg-tz', prev.zonaHoraria),
+    mercadoActivo: val('cfg-market-runtime', prev.mercadoActivo || 'GT'),
+    mercadoEditar: marketId,
+    mercados: markets,
     pais: val('cfg-pais',prev.pais||'Guatemala'), idioma: val('cfg-idioma',prev.idioma||'es'), formatoFecha: val('cfg-fecha',prev.formatoFecha||'DD/MM/YYYY'), separadorDecimal: val('cfg-sep-dec',prev.separadorDecimal||'.'), separadorMiles: val('cfg-sep-miles',prev.separadorMiles||','),
     impuestoNombre: val('cfg-tax-name',prev.impuestoNombre||'IVA'), impuestoPorcentaje: parseFloat(val('cfg-tax-rate',prev.impuestoPorcentaje!=null?prev.impuestoPorcentaje:12)), impuestoIncluido: chk('cfg-tax-included',prev.impuestoIncluido!==false), permitirDescuentos: chk('cfg-discounts',prev.permitirDescuentos!==false), descuentoMaximo: parseFloat(val('cfg-discount-max',prev.descuentoMaximo!=null?prev.descuentoMaximo:10)), permitirCredito: chk('cfg-credit',prev.permitirCredito!==false), compraMinima: parseFloat(val('cfg-min-order',prev.compraMinima!=null?prev.compraMinima:0)), metodosPago: ['Efectivo','Tarjeta','Transferencia','Credito'].filter(function(m,i){var e=document.getElementById('cfg-pay-'+i);return e?e.checked:(Array.isArray(prev.metodosPago)?prev.metodosPago.indexOf(m)>=0:true)}),
+
+    inventarioConfig: {
+      permitirStockNegativo: chk('cfg-inv-negative', (prev.inventarioConfig || {}).permitirStockNegativo === true),
+      reservarStockPedido: chk('cfg-inv-reserve', (prev.inventarioConfig || {}).reservarStockPedido !== false),
+      alertarStockBajo: chk('cfg-inv-low', (prev.inventarioConfig || {}).alertarStockBajo !== false),
+      exigirCodigoProducto: chk('cfg-inv-sku', (prev.inventarioConfig || {}).exigirCodigoProducto === true),
+      permitirProductosInactivos: chk('cfg-inv-inactive', (prev.inventarioConfig || {}).permitirProductosInactivos !== false),
+      diasAlertaVencimiento: parseInt(val('cfg-inv-expiry', (prev.inventarioConfig || {}).diasAlertaVencimiento || prev.diasAlertaVence || 30), 10)
+    },
+    comprasConfig: {
+      exigirProveedor: chk('cfg-buy-supplier', (prev.comprasConfig || {}).exigirProveedor !== false),
+      requerirAprobacion: chk('cfg-buy-approve', (prev.comprasConfig || {}).requerirAprobacion === true),
+      actualizarCostoPromedio: chk('cfg-buy-average', (prev.comprasConfig || {}).actualizarCostoPromedio !== false),
+      permitirCompraCredito: chk('cfg-buy-credit', (prev.comprasConfig || {}).permitirCompraCredito !== false),
+      validarRecepcionCompleta: chk('cfg-buy-receive', (prev.comprasConfig || {}).validarRecepcionCompleta === true)
+    },
+    clientesConfig: {
+      requerirTelefono: chk('cfg-customer-phone', (prev.clientesConfig || {}).requerirTelefono === true),
+      bloquearDuplicados: chk('cfg-customer-duplicates', (prev.clientesConfig || {}).bloquearDuplicados === true),
+      permitirCredito: chk('cfg-customer-credit', (prev.clientesConfig || {}).permitirCredito !== false),
+      pedirNIT: chk('cfg-customer-taxid', (prev.clientesConfig || {}).pedirNIT === true),
+      limiteCreditoDefault: parseFloat(val('cfg-customer-limit', (prev.clientesConfig || {}).limiteCreditoDefault || 0)),
+      diasCreditoDefault: parseInt(val('cfg-customer-days', (prev.clientesConfig || {}).diasCreditoDefault || 30), 10)
+    },
+    enviosConfig: {
+      habilitado: chk('cfg-ship-enabled', (prev.enviosConfig || {}).habilitado !== false),
+      permitirRetiro: chk('cfg-ship-pickup', (prev.enviosConfig || {}).permitirRetiro !== false),
+      confirmarAntesDespachar: chk('cfg-ship-confirm', (prev.enviosConfig || {}).confirmarAntesDespachar !== false),
+      costoBase: parseFloat(val('cfg-ship-cost', (prev.enviosConfig || {}).costoBase || 0)),
+      envioGratisDesde: parseFloat(val('cfg-ship-free', (prev.enviosConfig || {}).envioGratisDesde || 0)),
+      diasEntregaEstimados: parseInt(val('cfg-ship-days', (prev.enviosConfig || {}).diasEntregaEstimados || 2), 10)
+    },
+    notificacionesConfig: {
+      pedidoNuevo: chk('cfg-not-order', (prev.notificacionesConfig || {}).pedidoNuevo !== false),
+      ventaAnulada: chk('cfg-not-cancel', (prev.notificacionesConfig || {}).ventaAnulada !== false),
+      stockBajo: chk('cfg-not-stock', (prev.notificacionesConfig || {}).stockBajo !== false),
+      compraRecibida: chk('cfg-not-purchase', (prev.notificacionesConfig || {}).compraRecibida === true),
+      canalPanel: chk('cfg-not-panel', (prev.notificacionesConfig || {}).canalPanel !== false),
+      canalEmail: chk('cfg-not-email', (prev.notificacionesConfig || {}).canalEmail === true),
+      canalWhatsApp: chk('cfg-not-whatsapp', (prev.notificacionesConfig || {}).canalWhatsApp === true)
+    },
+    reportesConfig: {
+      periodoDefault: val('cfg-report-period', (prev.reportesConfig || {}).periodoDefault || '30d'),
+      incluirCostos: chk('cfg-report-cost', (prev.reportesConfig || {}).incluirCostos !== false),
+      incluirMargen: chk('cfg-report-margin', (prev.reportesConfig || {}).incluirMargen !== false),
+      permitirCSV: chk('cfg-report-csv', (prev.reportesConfig || {}).permitirCSV !== false),
+      permitirImpresion: chk('cfg-report-print', (prev.reportesConfig || {}).permitirImpresion !== false)
+    },
     rolesUI: rolesUI,
     actualizado: new Date(),
     actualizadoPor: (window.usuarioActual && window.usuarioActual.nombre) || ''
@@ -455,6 +725,23 @@ window.guardarTodaConfig = async function () {
   AGROMAX_CONFIG_DRAFT = leerFormConfig(); var data = AGROMAX_CONFIG_DRAFT;
   if (!Number.isFinite(data.impuestoPorcentaje)||data.impuestoPorcentaje<0||data.impuestoPorcentaje>100||!Number.isFinite(data.descuentoMaximo)||data.descuentoMaximo<0||data.descuentoMaximo>100||!Number.isFinite(data.compraMinima)||data.compraMinima<0){alert('Revisa los porcentajes (0–100) y la compra mínima.');return;}
   if(!data.metodosPago.length){alert('Selecciona al menos un método de pago.');return;}
+  var numericPaths = [
+    ['inventarioConfig.diasAlertaVencimiento', data.inventarioConfig.diasAlertaVencimiento, 0, 3650],
+    ['clientesConfig.limiteCreditoDefault', data.clientesConfig.limiteCreditoDefault, 0, 100000000],
+    ['clientesConfig.diasCreditoDefault', data.clientesConfig.diasCreditoDefault, 0, 3650],
+    ['enviosConfig.costoBase', data.enviosConfig.costoBase, 0, 100000000],
+    ['enviosConfig.envioGratisDesde', data.enviosConfig.envioGratisDesde, 0, 100000000],
+    ['enviosConfig.diasEntregaEstimados', data.enviosConfig.diasEntregaEstimados, 0, 365]
+  ];
+  for (var vi = 0; vi < numericPaths.length; vi++) {
+    var item = numericPaths[vi];
+    if (!Number.isFinite(item[1]) || item[1] < item[2] || item[1] > item[3]) {
+      alert('Valor inválido en ' + item[0] + '. Revisa los campos numéricos.');
+      return;
+    }
+  }
+  var marketKeys = ['GT','US'];
+  for (var mi=0; mi<marketKeys.length; mi++) { var market=data.mercados && data.mercados[marketKeys[mi]]; if (market && market.activo && (!market.metodosPago || !market.metodosPago.length)) { alert('Selecciona al menos un método de pago para ' + market.pais + '.'); return; } if (market && market.impuesto && (!Number.isFinite(market.impuesto.porcentaje) || market.impuesto.porcentaje < 0 || market.impuesto.porcentaje > 100)) { alert('Revisa la tasa de impuesto de ' + market.pais + '.'); return; } }
   try {
     await db.collection('config').doc('empresa').set(data, { merge: true });
     window.AGROMAX_CONFIG = data;
