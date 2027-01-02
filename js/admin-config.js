@@ -35,7 +35,7 @@ function defaultConfig() {
     moneda: 'Q',
     decimales: 2,
     pais: 'Guatemala', idioma: 'es', formatoFecha: 'DD/MM/YYYY', separadorDecimal: '.', separadorMiles: ',',
-    mercadoActivo: 'GT',
+    mercadoActivo: 'GT', mercadoEditar: 'GT',
     mercados: {
       GT: { activo: true, pais: 'Guatemala', moneda: 'Q', monedaCodigo: 'GTQ', idioma: 'es', locale: 'es-GT', formatoFecha: 'DD/MM/YYYY', zonaHoraria: 'America/Guatemala', impuesto: { nombre: 'IVA', porcentaje: 12, incluido: true, modelo: 'vat' }, metodosPago: ['Efectivo', 'Tarjeta', 'Transferencia', 'Credito'] },
       US: { activo: false, pais: 'Estados Unidos', moneda: '$', monedaCodigo: 'USD', idioma: 'en', locale: 'en-US', formatoFecha: 'MM/DD/YYYY', zonaHoraria: 'America/New_York', impuesto: { nombre: 'Sales tax', porcentaje: 0, incluido: false, modelo: 'sales_tax_local' }, metodosPago: ['Cash', 'Card', 'Bank transfer', 'Credit'] }
@@ -298,7 +298,7 @@ function formRegional(c) {
 }
 function formMercados(c) {
   var markets = c.mercados || {};
-  var active = c.mercadoActivo || 'GT';
+  var active = c.mercadoEditar || c.mercadoActivo || 'GT';
   var m = markets[active] || {};
   var tax = m.impuesto || {};
   var defaults = active === 'US'
@@ -307,7 +307,8 @@ function formMercados(c) {
   var methods = Array.isArray(m.metodosPago) ? m.metodosPago : defaults.methods;
   return card('Mercados independientes — Guatemala y Estados Unidos',
     '<p class="text-sm text-slate-600 mb-4">Configura moneda, idioma, zona horaria, impuestos y métodos de pago por mercado. Guatemala queda como mercado principal por defecto.</p>' +
-    '<div class="mb-4"><label class="text-[11px] uppercase text-slate-400 font-semibold">Editar mercado</label><select id="cfg-market-active" onchange="cfgCambiarMercado(this.value)" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + (active === 'GT' ? ' selected' : '') + '>Guatemala · principal</option><option value="US"' + (active === 'US' ? ' selected' : '') + '>Estados Unidos · secundario</option></select></div>' +
+    '<div class="mb-4"><label class="text-[11px] uppercase text-slate-400 font-semibold">Mercado operativo activo</label><select id="cfg-market-runtime" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + ((c.mercadoActivo || 'GT') === 'GT' ? ' selected' : '') + '>Guatemala · principal</option><option value="US"' + ((c.mercadoActivo || 'GT') === 'US' ? ' selected' : '') + '>Estados Unidos · secundario</option></select><p class="text-xs text-slate-500 mt-1">Esto selecciona qué mercado usan POS, catálogo y tickets. Estados Unidos permanece deshabilitado hasta configurar sus precios.</p></div>' +
+    '<div class="mb-4"><label class="text-[11px] uppercase text-slate-400 font-semibold">Editar mercado</label><select id="cfg-market-edit" onchange="cfgCambiarMercado(this.value)" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + (active === 'GT' ? ' selected' : '') + '>Guatemala · principal</option><option value="US"' + (active === 'US' ? ' selected' : '') + '>Estados Unidos · secundario</option></select></div>' +
     check('Mercado habilitado', 'cfg-market-enabled', m.activo != null ? m.activo !== false : active !== 'US') +
     field('País', 'cfg-market-country', m.pais || defaults.pais) +
     '<div class="grid grid-cols-2 gap-3">' + field('Moneda (símbolo)', 'cfg-market-symbol', m.moneda || defaults.moneda) + field('Código ISO', 'cfg-market-code', m.monedaCodigo || defaults.monedaCodigo) + '</div>' +
@@ -325,18 +326,18 @@ function formMercados(c) {
 }
 window.cfgCambiarMercado = function (id) {
   if (id !== 'GT' && id !== 'US') return;
-  var selector = document.getElementById('cfg-market-active');
-  var previous = (AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_DRAFT.mercadoActivo) || 'GT';
+  var selector = document.getElementById('cfg-market-edit');
+  var previous = (AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_DRAFT.mercadoEditar) || 'GT';
   if (selector) selector.value = previous;
   var draft = leerFormConfig();
   if (selector) selector.value = id;
-  draft.mercadoActivo = id;
+  draft.mercadoEditar = id;
   AGROMAX_CONFIG_DRAFT = draft;
   cfgTab('mercados', true);
 };
 
 function formImpuestos(c) {
-  var id = c.mercadoActivo || 'GT';
+  var id = c.mercadoEditar || c.mercadoActivo || 'GT';
   var m = (c.mercados || {})[id] || {};
   var tax = m.impuesto || {};
   var us = id === 'US';
@@ -476,8 +477,8 @@ function leerFormConfig() {
   }
 
   var markets = JSON.parse(JSON.stringify(prev.mercados || defaultConfig().mercados));
-  var marketId = val('cfg-market-active', prev.mercadoActivo || 'GT');
-  if (document.getElementById('cfg-market-active')) {
+  var marketId = val('cfg-market-edit', prev.mercadoEditar || 'GT');
+  if (document.getElementById('cfg-market-edit')) {
     var oldMarket = markets[marketId] || {};
     var isUS = marketId === 'US';
     var marketMethods = isUS ? ['Cash','Card','Bank transfer','Credit'] : ['Efectivo','Tarjeta','Transferencia','Credito'];
@@ -532,7 +533,8 @@ function leerFormConfig() {
     stockMinimoGlobal: parseFloat(val('cfg-stock-min', prev.stockMinimoGlobal)) || 5,
     diasAlertaVence: parseInt(val('cfg-dias-vence', prev.diasAlertaVence), 10) || 30,
     zonaHoraria: val('cfg-tz', prev.zonaHoraria),
-    mercadoActivo: marketId,
+    mercadoActivo: val('cfg-market-runtime', prev.mercadoActivo || 'GT'),
+    mercadoEditar: marketId,
     mercados: markets,
     pais: val('cfg-pais',prev.pais||'Guatemala'), idioma: val('cfg-idioma',prev.idioma||'es'), formatoFecha: val('cfg-fecha',prev.formatoFecha||'DD/MM/YYYY'), separadorDecimal: val('cfg-sep-dec',prev.separadorDecimal||'.'), separadorMiles: val('cfg-sep-miles',prev.separadorMiles||','),
     impuestoNombre: val('cfg-tax-name',prev.impuestoNombre||'IVA'), impuestoPorcentaje: parseFloat(val('cfg-tax-rate',prev.impuestoPorcentaje!=null?prev.impuestoPorcentaje:12)), impuestoIncluido: chk('cfg-tax-included',prev.impuestoIncluido!==false), permitirDescuentos: chk('cfg-discounts',prev.permitirDescuentos!==false), descuentoMaximo: parseFloat(val('cfg-discount-max',prev.descuentoMaximo!=null?prev.descuentoMaximo:10)), permitirCredito: chk('cfg-credit',prev.permitirCredito!==false), compraMinima: parseFloat(val('cfg-min-order',prev.compraMinima!=null?prev.compraMinima:0)), metodosPago: ['Efectivo','Tarjeta','Transferencia','Credito'].filter(function(m,i){var e=document.getElementById('cfg-pay-'+i);return e?e.checked:(Array.isArray(prev.metodosPago)?prev.metodosPago.indexOf(m)>=0:true)}),
