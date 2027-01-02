@@ -1,6 +1,8 @@
 // js/admin-config.js — Panel de configuración AGROMAX
 
 window.AGROMAX_CONFIG = window.AGROMAX_CONFIG || null;
+var AGROMAX_CONFIG_DRAFT = null;
+var AGROMAX_CONFIG_TAB = 'empresa';
 
 window.cargarConfigGlobal = async function () {
   try {
@@ -32,6 +34,10 @@ function defaultConfig() {
     serieFactura: 'A',
     moneda: 'Q',
     decimales: 2,
+    pais: 'Guatemala', idioma: 'es', formatoFecha: 'DD/MM/YYYY', separadorDecimal: '.', separadorMiles: ',',
+    impuestoNombre: 'IVA', impuestoPorcentaje: 12, impuestoIncluido: true,
+    permitirDescuentos: true, descuentoMaximo: 10, permitirCredito: true, compraMinima: 0,
+    metodosPago: ['Efectivo', 'Tarjeta', 'Transferencia', 'Credito'],
     exigirTurnoCaja: true,
     sonidoCaja: true,
     catalogoWhatsApp: '',
@@ -114,6 +120,7 @@ window.mostrarConfiguracion = async function () {
     tabCfg('caja', 'Caja') +
     tabCfg('catalogo', 'Catálogo') +
     tabCfg('alertas', 'Alertas') +
+    tabCfg('regional', 'Regional') + tabCfg('impuestos', 'Impuestos') + tabCfg('comercial', 'Reglas comerciales') +
     tabCfg('roles', 'Por rol') +
     tabCfg('sistema', 'Sistema') +
     '</div>' +
@@ -125,7 +132,8 @@ window.mostrarConfiguracion = async function () {
     '</div>';
 
   await cargarConfigGlobal();
-  cfgTab('empresa');
+  AGROMAX_CONFIG_DRAFT = JSON.parse(JSON.stringify(window.AGROMAX_CONFIG || defaultConfig()));
+  AGROMAX_CONFIG_TAB = 'empresa'; cfgTab('empresa');
 };
 
 function tabCfg(id, label) {
@@ -134,12 +142,14 @@ function tabCfg(id, label) {
 }
 
 window.cfgTab = function (id) {
+  if (AGROMAX_CONFIG_DRAFT && AGROMAX_CONFIG_TAB) AGROMAX_CONFIG_DRAFT = leerFormConfig();
+  AGROMAX_CONFIG_TAB = id;
   document.querySelectorAll('.cfgtab').forEach(function (b) {
     var on = b.getAttribute('data-cfgtab') === id;
     b.className = 'cfgtab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border ' +
       (on ? 'bg-green-600 text-white border-green-600' : 'bg-white text-slate-600 border-slate-200');
   });
-  var cfg = window.AGROMAX_CONFIG || defaultConfig();
+  var cfg = AGROMAX_CONFIG_DRAFT || window.AGROMAX_CONFIG || defaultConfig();
   var body = document.getElementById('cfg-body');
   if (id === 'empresa') body.innerHTML = formEmpresa(cfg);
   else if (id === 'visual') body.innerHTML = formVisual(cfg);
@@ -147,6 +157,9 @@ window.cfgTab = function (id) {
   else if (id === 'caja') body.innerHTML = formCaja(cfg);
   else if (id === 'catalogo') body.innerHTML = formCatalogo(cfg);
   else if (id === 'alertas') body.innerHTML = formAlertas(cfg);
+  else if (id === 'regional') body.innerHTML = formRegional(cfg);
+  else if (id === 'impuestos') body.innerHTML = formImpuestos(cfg);
+  else if (id === 'comercial') body.innerHTML = formComercial(cfg);
   else if (id === 'roles') body.innerHTML = formRolesUI(cfg);
   else if (id === 'sistema') body.innerHTML = formSistema(cfg);
 };
@@ -164,7 +177,7 @@ function area(label, id, value, rows) {
   return '<div class="mb-3">' +
     '<label class="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">' + label + '</label>' +
     '<textarea id="' + id + '" rows="' + (rows || 2) + '" class="w-full mt-1 p-3 border border-slate-200 rounded-2xl text-sm">' +
-    (value || '') + '</textarea></div>';
+    esc(value || '') + '</textarea></div>';
 }
 
 function check(label, id, checked) {
@@ -173,9 +186,7 @@ function check(label, id, checked) {
     '<span>' + label + '</span></label>';
 }
 
-function esc(s) {
-  return String(s == null ? '' : s).replace(/&/g, '&').replace(/"/g, '"').replace(/</g, '<');
-}
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/\"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;'); }
 
 function card(title, html) {
   return '<div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 mb-4">' +
@@ -270,6 +281,13 @@ function formAlertas(cfg) {
   );
 }
 
+function formRegional(c){return card('Configuración regional',
+'<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="text-[11px] uppercase text-slate-400 font-semibold">País / mercado</label><select id="cfg-pais" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option'+(c.pais==='Guatemala'?' selected':'')+'>Guatemala</option><option'+(c.pais==='Estados Unidos'?' selected':'')+'>Estados Unidos</option><option'+(c.pais==='Otro'?' selected':'')+'>Otro</option></select></div><div><label class="text-[11px] uppercase text-slate-400 font-semibold">Idioma</label><select id="cfg-idioma" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="es"'+(c.idioma!=='en'?' selected':'')+'>Español</option><option value="en"'+(c.idioma==='en'?' selected':'')+'>English</option></select></div></div>'+
+'<div class="mt-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Formato de fecha</label><select id="cfg-fecha" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="DD/MM/YYYY"'+(c.formatoFecha!=='MM/DD/YYYY'?' selected':'')+'>DD/MM/YYYY</option><option value="MM/DD/YYYY"'+(c.formatoFecha==='MM/DD/YYYY'?' selected':'')+'>MM/DD/YYYY</option></select></div>'+
+field('Separador decimal','cfg-sep-dec',c.separadorDecimal||'.')+field('Separador de miles','cfg-sep-miles',c.separadorMiles||',')+field('Zona horaria IANA','cfg-tz',c.zonaHoraria||'America/Guatemala')+
+'<p class="text-xs text-slate-500">Preferencias guardadas; los módulos deben leerlas para aplicarlas a reportes y ventas.</p>')}
+function formImpuestos(c){return card('Impuestos y precios',field('Nombre del impuesto','cfg-tax-name',c.impuestoNombre||'IVA')+field('Porcentaje (%)','cfg-tax-rate',c.impuestoPorcentaje!=null?c.impuestoPorcentaje:12,'number')+check('Los precios publicados ya incluyen el impuesto','cfg-tax-included',c.impuestoIncluido!==false)+'<p class="text-xs text-slate-500">Configurable por mercado. No altera automáticamente los cálculos del POS ni del catálogo.</p>')}
+function formComercial(c){var m=['Efectivo','Tarjeta','Transferencia','Credito'],a=Array.isArray(c.metodosPago)?c.metodosPago:m;return card('Reglas comerciales',check('Permitir descuentos','cfg-discounts',c.permitirDescuentos!==false)+field('Descuento máximo (%)','cfg-discount-max',c.descuentoMaximo!=null?c.descuentoMaximo:10,'number')+check('Permitir ventas al crédito','cfg-credit',c.permitirCredito!==false)+field('Compra mínima','cfg-min-order',c.compraMinima!=null?c.compraMinima:0,'number')+'<div class="mt-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Métodos de pago</label>'+m.map(function(x,i){return check(x,'cfg-pay-'+i,a.indexOf(x)>=0)}).join('')+'</div><p class="text-xs text-slate-500">Son preferencias guardadas; POS y catálogo deben validarlas para imponerlas.</p>')}
 function formRolesUI(cfg) {
   var roles = cfg.rolesUI || defaultConfig().rolesUI;
   var html = '<p class="text-sm text-slate-500 mb-4">Densidad y KPIs visibles según el rol del usuario.</p>';
@@ -354,17 +372,17 @@ window.limpiarCacheAgromax = async function (reload) {
     for (var i = localStorage.length - 1; i >= 0; i--) {
       var k = localStorage.key(i);
       if (!k) continue;
-      if (/agro|agromax|cart|carrito|recent|favorit|cfg|theme/i.test(k)) {
+      if (/^(agromax|agro)[:_-]/i.test(k)) {
         keys.push(k);
         localStorage.removeItem(k);
       }
     }
   } catch (e) {}
-  try { sessionStorage.clear(); } catch (e2) {}
+  try { for (var j = sessionStorage.length - 1; j >= 0; j--) { var sk = sessionStorage.key(j); if (sk && /^(agromax|agro)[:_-]/i.test(sk)) sessionStorage.removeItem(sk); } } catch (e2) {}
   try {
     if (window.caches && caches.keys) {
       var names = await caches.keys();
-      await Promise.all(names.map(function (n) { return caches.delete(n); }));
+      await Promise.all(names.filter(function (n) { return /^(agromax|agro)[:_-]/i.test(n); }).map(function (n) { return caches.delete(n); }));
     }
   } catch (e3) {}
   var msg = document.getElementById('cfg-cache-msg');
@@ -425,6 +443,8 @@ function leerFormConfig() {
     stockMinimoGlobal: parseFloat(val('cfg-stock-min', prev.stockMinimoGlobal)) || 5,
     diasAlertaVence: parseInt(val('cfg-dias-vence', prev.diasAlertaVence), 10) || 30,
     zonaHoraria: val('cfg-tz', prev.zonaHoraria),
+    pais: val('cfg-pais',prev.pais||'Guatemala'), idioma: val('cfg-idioma',prev.idioma||'es'), formatoFecha: val('cfg-fecha',prev.formatoFecha||'DD/MM/YYYY'), separadorDecimal: val('cfg-sep-dec',prev.separadorDecimal||'.'), separadorMiles: val('cfg-sep-miles',prev.separadorMiles||','),
+    impuestoNombre: val('cfg-tax-name',prev.impuestoNombre||'IVA'), impuestoPorcentaje: parseFloat(val('cfg-tax-rate',prev.impuestoPorcentaje!=null?prev.impuestoPorcentaje:12)), impuestoIncluido: chk('cfg-tax-included',prev.impuestoIncluido!==false), permitirDescuentos: chk('cfg-discounts',prev.permitirDescuentos!==false), descuentoMaximo: parseFloat(val('cfg-discount-max',prev.descuentoMaximo!=null?prev.descuentoMaximo:10)), permitirCredito: chk('cfg-credit',prev.permitirCredito!==false), compraMinima: parseFloat(val('cfg-min-order',prev.compraMinima!=null?prev.compraMinima:0)), metodosPago: ['Efectivo','Tarjeta','Transferencia','Credito'].filter(function(m,i){var e=document.getElementById('cfg-pay-'+i);return e?e.checked:(Array.isArray(prev.metodosPago)?prev.metodosPago.indexOf(m)>=0:true)}),
     rolesUI: rolesUI,
     actualizado: new Date(),
     actualizadoPor: (window.usuarioActual && window.usuarioActual.nombre) || ''
@@ -432,10 +452,13 @@ function leerFormConfig() {
 }
 
 window.guardarTodaConfig = async function () {
-  var data = leerFormConfig();
+  AGROMAX_CONFIG_DRAFT = leerFormConfig(); var data = AGROMAX_CONFIG_DRAFT;
+  if (!Number.isFinite(data.impuestoPorcentaje)||data.impuestoPorcentaje<0||data.impuestoPorcentaje>100||!Number.isFinite(data.descuentoMaximo)||data.descuentoMaximo<0||data.descuentoMaximo>100||!Number.isFinite(data.compraMinima)||data.compraMinima<0){alert('Revisa los porcentajes (0–100) y la compra mínima.');return;}
+  if(!data.metodosPago.length){alert('Selecciona al menos un método de pago.');return;}
   try {
     await db.collection('config').doc('empresa').set(data, { merge: true });
     window.AGROMAX_CONFIG = data;
+    AGROMAX_CONFIG_DRAFT = JSON.parse(JSON.stringify(data));
     aplicarTemaConfig();
     if (typeof logAuditoria === 'function') logAuditoria('config_guardar', 'empresa');
     if (typeof adminToast === 'function') adminToast('Configuración guardada', 'ok');
