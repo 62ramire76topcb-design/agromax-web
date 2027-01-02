@@ -316,7 +316,7 @@ function formMercados(c) {
     '<div class="border-t border-slate-100 pt-4 mt-2"><h3 class="font-bold text-slate-800 mb-2">Impuestos del mercado</h3>' +
     field('Nombre del impuesto', 'cfg-market-tax-name', tax.nombre || defaults.taxName) +
     field('Tasa (%)', 'cfg-market-tax-rate', tax.porcentaje != null ? tax.porcentaje : defaults.taxRate, 'number') +
-    check('Precio incluye impuesto', 'cfg-market-tax-included', tax.incluido === true) +
+    check('Precio incluye impuesto', 'cfg-market-tax-included', tax.incluido != null ? tax.incluido === true : active === 'GT') +
     '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">Estados Unidos: el Sales Tax depende del estado, condado y ciudad. La tasa 0% es solo un valor inicial; no representa una tasa fiscal universal ni calcula impuestos locales.</p></div>' +
     '<div class="border-t border-slate-100 pt-4 mt-3"><h3 class="font-bold text-slate-800 mb-2">Métodos de pago permitidos</h3>' +
     defaults.methods.map(function(x,i){return check(x,'cfg-market-pay-'+i,methods.indexOf(x)>=0)}).join('') + '</div>' +
@@ -344,7 +344,7 @@ function formImpuestos(c) {
     '<div class="mb-3"><label class="text-[11px] uppercase text-slate-400 font-semibold">Mercado</label><select id="cfg-market-active" onchange="cfgCambiarMercado(this.value)" class="w-full mt-1 p-3 border rounded-2xl text-sm bg-white"><option value="GT"' + (!us ? ' selected' : '') + '>Guatemala · IVA</option><option value="US"' + (us ? ' selected' : '') + '>Estados Unidos · Sales tax</option></select></div>' +
     field('Nombre del impuesto', 'cfg-market-tax-name', tax.nombre || (us ? 'Sales tax' : 'IVA')) +
     field('Porcentaje (%)', 'cfg-market-tax-rate', tax.porcentaje != null ? tax.porcentaje : (us ? 0 : 12), 'number') +
-    check('Los precios publicados incluyen el impuesto', 'cfg-market-tax-included', tax.incluido === true) +
+    check('Los precios publicados incluyen el impuesto', 'cfg-market-tax-included', tax.incluido != null ? tax.incluido === true : !us) +
     '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">En Estados Unidos la tasa varía por jurisdicción. Esta configuración no sustituye un motor fiscal ni calcula automáticamente impuestos estatales/locales.</p>'
   );
 }
