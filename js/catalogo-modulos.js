@@ -5,6 +5,11 @@
     else document.addEventListener('DOMContentLoaded', fn);
   }
 
+  function money(amount) {
+    if (typeof window.formatAgroMoney === 'function') return window.formatAgroMoney(amount);
+    return 'Q' + Number(amount || 0).toLocaleString('es-GT');
+  }
+
   function setText(id, text) {
     var el = document.getElementById(id);
     if (el) el.textContent = text == null ? '' : String(text);
@@ -98,7 +103,7 @@
           var modal = document.getElementById('product-modal');
           if (modal) modal.classList.remove('hidden');
           setText('det-nombre', p0.nombre || '');
-          setText('det-precio', 'Q' + Number(p0.precio || 0).toLocaleString('es-GT'));
+          setText('det-precio', money(p0.precio));
           setText('det-desc', p0.descripcion || p0.detalle || 'Insumo agrícola de calidad AGROMAXGTM.');
           setText('det-cat', p0.categoria || 'Producto');
           setText('det-unidad', p0.unidad || '');
@@ -204,6 +209,11 @@
   }
 
   function boot() {
+    aplicarMonedaCatalogo(document.body);
+    if (!window._agroMoneyObserver && document.body) {
+      window._agroMoneyObserver = new MutationObserver(function () { aplicarMonedaCatalogo(document.body); });
+      window._agroMoneyObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
     aplicarMonedaCatalogo(document.getElementById('lista-productos'));
     ['row-mas-vendidos','row-recomendados','row-ofertas','row-recientes','grid-mas-vendidos','grid-recomendados','product-modal','cart-modal'].forEach(function(id) {
       aplicarMonedaCatalogo(document.getElementById(id));
