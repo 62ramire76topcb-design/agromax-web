@@ -159,7 +159,7 @@ function view(v) {
 
   const app = document.getElementById("app");
   const turnoTxt = (window.turnoActual && window.turnoActual.montoInicial != null)
-    ? ` · Fondo Q${Number(window.turnoActual.montoInicial).toFixed(2)}`
+    ? ` · Fondo ${simboloMonedaPOS()}${Number(window.turnoActual.montoInicial).toFixed(2)}`
     : '';
 
   if (v === "venta") {
@@ -228,6 +228,16 @@ function view(v) {
       </div>
     `;
 
+    if (typeof cargarConfigPublica === 'function') { try { await cargarConfigPublica(); } catch (e) {} }
+    if (typeof getAgroMarketConfig === 'function') {
+      const market = getAgroMarketConfig();
+      const select = document.getElementById("metodoPago");
+      if (select && Array.isArray(market.metodosPago)) {
+        const selected = select.value;
+        select.innerHTML = '<option value="">Seleccione método de pago</option>' + market.metodosPago.map(function(m){return '<option value="' + String(m).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '">' + String(m) + '</option>';}).join('');
+        if (market.metodosPago.indexOf(selected) >= 0) select.value = selected;
+      }
+    }
     const metodoSelect = document.getElementById("metodoPago");
     if (metodoSelect) {
       metodoSelect.addEventListener("change", function() {
@@ -247,7 +257,7 @@ function view(v) {
         const total = carrito.reduce((sum, p) => sum + (p.precio * p.cantidad), 0);
         const recibido = parseFloat(this.value) || 0;
         const cambio = recibido - total;
-        document.getElementById("cambioTexto").innerText = "Q" + (cambio >= 0 ? cambio.toFixed(2) : "0.00");
+        document.getElementById("cambioTexto").innerText = formatoDineroPOS(cambio >= 0 ? cambio : 0);
       });
     }
     render();
@@ -307,7 +317,7 @@ function render() {
       <div class="flex justify-between p-3 bg-gray-100 rounded-xl mb-2">
         <div>${p.nombre} × ${p.cantidad}</div>
         <div>
-          Q${(p.precio * p.cantidad).toFixed(2)}
+          ${simboloMonedaPOS()}${(p.precio * p.cantidad).toFixed(2)}
           <button onclick="del(${i})" class="text-red-600 ml-3">X</button>
         </div>
       </div>`;
@@ -417,6 +427,14 @@ async function finalizarVenta() {
   }
 }
 
+function simboloMonedaPOS() {
+  if (typeof getAgroMarketConfig === 'function') return getAgroMarketConfig().moneda || 'Q';
+  return 'Q';
+}
+function formatoDineroPOS(n) {
+  if (typeof formatAgroMoney === 'function') return formatAgroMoney(n);
+  return simboloMonedaPOS() + Number(n || 0).toFixed(2);
+}
 function restaurarBoton(btn, textoOriginal) {
   btn.disabled = false;
   btn.innerHTML = textoOriginal;
