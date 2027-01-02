@@ -189,18 +189,37 @@
     if (best >= 0 && bestScore >= 50 && typeof window.abrirDetalle === 'function') window.abrirDetalle(best);
   };
 
+  function aplicarMonedaCatalogo(root) {
+    if (typeof window.formatAgroMoney !== 'function' || !root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var raw = (node.nodeValue || '').trim();
+      var match = raw.match(/^Q\s*([\d,]+(?:\.[\d]{1,2})?)$/);
+      if (!match) return;
+      var amount = Number(match[1].replace(/,/g, ''));
+      if (Number.isFinite(amount)) node.nodeValue = node.nodeValue.replace(raw, window.formatAgroMoney(amount));
+    });
+  }
+
   function boot() {
+    aplicarMonedaCatalogo(document.getElementById('lista-productos'));
+    ['row-mas-vendidos','row-recomendados','row-ofertas','row-recientes','grid-mas-vendidos','grid-recomendados','product-modal','cart-modal'].forEach(function(id) {
+      aplicarMonedaCatalogo(document.getElementById(id));
+    });
     wrapAbrirDetalle();
     limpiarCards();
     var grid = document.getElementById('lista-productos');
     if (grid && !grid._agroObs) {
-      var obs = new MutationObserver(function () { limpiarCards(); wrapAbrirDetalle(); });
+      var obs = new MutationObserver(function () { limpiarCards(); wrapAbrirDetalle(); aplicarMonedaCatalogo(grid); });
       obs.observe(grid, { childList: true, subtree: true });
       grid._agroObs = true;
     }
   }
 
-  ready(function () {
+  ready(async function () {
+    if (typeof window.cargarConfigPublica === 'function') { try { await window.cargarConfigPublica(); } catch (e) {} }
     boot();
     var n = 0;
     var t = setInterval(function () {
