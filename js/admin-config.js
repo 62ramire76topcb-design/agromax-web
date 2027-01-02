@@ -139,9 +139,23 @@ window.mostrarConfiguracion = async function () {
 
   var c = document.getElementById('main-content');
   c.innerHTML =
-    '<div class="mb-4">' +
-    '<h1 class="text-2xl md:text-3xl font-bold text-slate-900">Configuración</h1>' +
-    '<p class="text-sm text-slate-500">Centro de control: empresa, operaciones, clientes, logística, reportes y sistema</p></div>' +
+    '<style>' +
+    '#main-content .cfg-hero{background:linear-gradient(135deg,#fff 0%,#f0fdf4 100%);border:1px solid #dcfce7;border-radius:24px;padding:22px 24px;box-shadow:0 12px 30px rgba(15,23,42,.045)}' +
+    '#main-content #cfg-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;margin:16px 0 20px}' +
+    '#main-content .cfgtab{transition:all .18s ease;min-height:38px;letter-spacing:.01em}' +
+    '#main-content .cfgtab:hover{transform:translateY(-1px);border-color:#86efac;background:#f0fdf4;color:#166534}' +
+    '#main-content #cfg-body{max-width:100%;width:100%}' +
+    '#main-content #cfg-body>div{border-radius:22px;border-color:#e2e8f0;box-shadow:0 10px 28px rgba(15,23,42,.055);padding:22px}' +
+    '#main-content #cfg-body input:not([type=color]):not([type=checkbox]),#main-content #cfg-body textarea,#main-content #cfg-body select{border-radius:12px;min-height:43px}' +
+    '#main-content #cfg-body input:focus,#main-content #cfg-body textarea:focus,#main-content #cfg-body select:focus{outline:2px solid rgba(34,197,94,.18);border-color:#16a34a}' +
+    '@media(max-width:640px){#main-content .cfg-hero{padding:18px}#main-content #cfg-tabs{padding:9px;gap:6px}#main-content .cfgtab{font-size:11px;padding:8px 10px}}' +
+    '</style>' +
+    '<section class="cfg-hero mb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">' +
+    '<div><div class="flex items-center gap-2 mb-2"><span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-green-100 text-green-700"><i class="fas fa-sliders-h"></i></span><span class="text-[11px] font-bold uppercase tracking-[.16em] text-green-700">Centro de control AGROMAX</span></div>' +
+    '<h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Configuración</h1>' +
+    '<p class="text-sm text-slate-500 mt-1">Administra empresa, operaciones, mercados, logística y reportes desde un solo lugar.</p></div>' +
+    '<a href="https://agromax-web-git-configura-916426-62ramire76topcb-1749s-projects.vercel.app/admin.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 shadow-sm hover:bg-amber-100 hover:border-amber-300 transition"><i class="fas fa-flask"></i><span>Versión de prueba</span><i class="fas fa-arrow-up-right-from-square text-xs"></i></a>' +
+    '</section>' +
     '<div class="flex flex-wrap gap-1.5 mb-4" id="cfg-tabs">' +
     tabCfg('empresa', 'Empresa') +
     tabCfg('visual', 'Visual') +
@@ -156,7 +170,7 @@ window.mostrarConfiguracion = async function () {
     tabCfg('roles', 'Por rol') +
     tabCfg('sistema', 'Sistema') +
     '</div>' +
-    '<div id="cfg-body" class="max-w-2xl"></div>' +
+    '<div id="cfg-body" class="max-w-5xl"></div>' +
     '<div class="mt-4 flex flex-wrap gap-2">' +
     '<button type="button" onclick="guardarTodaConfig()" class="bg-green-600 text-white px-5 py-3 rounded-2xl font-bold text-sm shadow-sm hover:bg-green-700">' +
     '<i class="fas fa-save mr-1"></i> Guardar todo</button>' +
@@ -170,7 +184,7 @@ window.mostrarConfiguracion = async function () {
 
 function tabCfg(id, label) {
   return '<button type="button" data-cfgtab="' + id + '" onclick="cfgTab(\'' + id + '\')" ' +
-    'class="cfgtab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-white text-slate-600 border-slate-200">' + label + '</button>';
+    'class="cfgtab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-600 shadow-sm">' + label + '</button>';
 }
 
 window.cfgTab = function (id, skipRead) {
