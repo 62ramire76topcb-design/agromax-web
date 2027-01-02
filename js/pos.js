@@ -149,7 +149,7 @@ function buscarClienteEnVivo() {
 }
 
 /* ================= VIEWS ================= */
-function view(v) {
+async function view(v) {
   if (!cajeroActual && !window.cajeroActual) {
     alert("❌ Debes iniciar sesión primero");
     mostrarLoginPOS();
