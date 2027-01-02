@@ -20,6 +20,9 @@ function abrirTicket(carrito, total, metodoPago, montoRecibido = 0, cambio = 0, 
   var pie = cfg.pieTicket || 'Caja Mostrador';
   var gracias = cfg.mensajeTicket || '¡Gracias por su compra!';
   var mon = cfg.moneda || 'Q';
+  var localeTicket = cfg.locale || (cfg.idioma === 'en' ? 'en-US' : 'es-GT');
+  var paisTicket = cfg.pais || 'Guatemala';
+  var zonaTicket = cfg.zonaHoraria || (cfg.mercadoActivo === 'US' ? 'America/New_York' : 'America/Guatemala');
 
   var folio = extras.folio || ('T-' + Date.now().toString().slice(-8));
   var cajero = extras.cajero || '';
@@ -54,8 +57,8 @@ function abrirTicket(carrito, total, metodoPago, montoRecibido = 0, cambio = 0, 
       '<div class="right">' + mon + line + '</div></div>';
   });
 
-  var fecha = new Date().toLocaleString('es-GT', {
-    year: 'numeric', month: '2-digit', day: '2-digit',
+  var fecha = new Date().toLocaleString(localeTicket, {
+    timeZone: zonaTicket, year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit'
   });
 
@@ -94,7 +97,7 @@ function abrirTicket(carrito, total, metodoPago, montoRecibido = 0, cambio = 0, 
     '</style></head><body>' +
     '<div class="brand">' +
     '<h1>🌱 ' + brand + '</h1>' +
-    '<div class="sub">Insumos agrícolas · Guatemala</div>' +
+    '<div class="sub">' + paisTicket + ' · Insumos agrícolas</div>' +
     '<div class="sub">' + pie + '</div>' +
     dirLine + telLine + nitEmp +
     '</div>' +
@@ -110,7 +113,7 @@ function abrirTicket(carrito, total, metodoPago, montoRecibido = 0, cambio = 0, 
     (descuento > 0 ? '<div class="row"><span>Descuento' + (promoNombre ? ' (' + promoNombre + ')' : '') + '</span><span>-' + mon + descuento.toFixed(2) + '</span></div>' : '') +
     '<div class="row grand"><span>TOTAL</span><span>' + mon + Number(total).toFixed(2) + '</span></div></div>' +
     '<div class="meta" style="margin-top:10px"><strong>Pago:</strong> ' + metodoPago + '</div>' +
-    (metodoPago === 'Efectivo'
+    ((metodoPago === 'Efectivo' || metodoPago === 'Cash')
       ? '<div class="meta">Recibido: ' + mon + Number(montoRecibido).toFixed(2) + '</div>' +
         '<div class="meta"><strong>Cambio: ' + mon + Number(cambio).toFixed(2) + '</strong></div>'
       : '') +
