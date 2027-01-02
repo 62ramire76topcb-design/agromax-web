@@ -238,6 +238,8 @@ async function view(v) {
         if (market.metodosPago.indexOf(selected) >= 0) select.value = selected;
       }
     }
+    const cambioInicial = document.getElementById("cambioTexto");
+    if (cambioInicial) cambioInicial.innerText = formatoDineroPOS(0);
     const metodoSelect = document.getElementById("metodoPago");
     if (metodoSelect) {
       metodoSelect.addEventListener("change", function() {
@@ -247,7 +249,7 @@ async function view(v) {
         } else {
           box.classList.add("hidden");
           document.getElementById("montoRecibido").value = "";
-          document.getElementById("cambioTexto").innerText = "Q0.00";
+          document.getElementById("cambioTexto").innerText = formatoDineroPOS(0);
         }
       });
     }
